@@ -176,3 +176,22 @@ jobs:
         with:
           name: figures
           path: figures/
+
+  docs:
+    # API reference (Doxygen, warnings as errors); the HTML is attached to the run.
+    name: docs (doxygen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install doxygen
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq doxygen
+      - name: Build the API reference
+        run: |
+          doxygen --version
+          mkdir -p build
+          doxygen Doxyfile
+      - uses: actions/upload-artifact@v7
+        with:
+          name: api-reference
+          path: build/doxygen/html/

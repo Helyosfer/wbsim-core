@@ -41,6 +41,9 @@ if(Python3_FOUND)
                      $<TARGET_FILE:wbsim_validate_single> ${CMAKE_CURRENT_SOURCE_DIR}/validate_output.txt)
     add_test(NAME parameters_doc_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_parameters.py --check)
+    add_test(NAME validation_report_up_to_date
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_validation_report.py
+                     $<TARGET_FILE:wbsim_validate> --check)
     add_test(NAME amalgamation_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/amalgamate.py --check)
 endif()

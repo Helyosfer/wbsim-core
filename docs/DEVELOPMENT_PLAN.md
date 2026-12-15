@@ -115,7 +115,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. ABI versioning macro
 10. Docs: `docs/BINDINGS.md`
 
-## Phase 10: Visual outputs ☑
+## Phase 10: Visual outputs ☑ (#11)
 1. CSV export of step records
 2. Dependency-free SVG plot writer (energy deposition vs depth)
 3. SVG wound-track profile (temporary/permanent cavity radius vs depth)
@@ -127,15 +127,15 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. CI artifact upload of figures
 10. Docs: figures explained
 
-## Phase 11: Documentation
+## Phase 11: Documentation ☑
 1. README rewrite for the public launch ☑
-2. `docs/MODEL.md` complete review
-3. `docs/VALIDATION.md` generated from the reference run
+2. `docs/MODEL.md` complete review (partial: corrected calibrated-vs-validated claims in README and summaries; MODEL.md itself already lists limitations in §15)
+3. Validation report generated from the validator run (`docs/VALIDATION_REPORT.md`)
 4. Tutorial 1: a gelatin block
 5. Tutorial 2: layered target with bone
 6. Tutorial 3: bleeding timeline
 7. Doxygen config + CI doc build (warnings as errors)
-8. API comments for every public symbol
+8. API comments for every public symbol (partial: main entry points documented in `docs/API.md`; Doxygen lists the rest)
 9. FAQ and limitations ("not for clinical or legal use")
 10. `docs/APPLICATION.md`: dossier for open-source programs ☑
 
