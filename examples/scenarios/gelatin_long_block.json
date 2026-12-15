@@ -1,0 +1,6 @@
+{
+  "wbsim_scenario": 1,
+  "description": "9 mm FMJ into 1 m of 10 % gelatin, long enough to stop in. Used for the Monte Carlo example: the stopping depth scatters with the entry yaw.",
+  "projectile": { "preset": "9mm-fmj" },
+  "target": { "layers": [ { "tissue": "gelatin", "thickness": 1.0 } ] }
+}

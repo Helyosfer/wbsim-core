@@ -205,6 +205,7 @@ wbsim-core/
 - **[docs/REFERENCES.md](docs/REFERENCES.md)**: bibliography and the source keys used in code comments
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
 - **[docs/SCENARIOS.md](docs/SCENARIOS.md)**: JSON scenario files for layered targets (with a JSON Schema)
+- **[docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)**: Monte Carlo scatter and sensitivity of outputs to model constants
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
 - **[docs/VALIDATION.md](docs/VALIDATION.md)**: verification: invariants, step-size convergence, determinism
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
