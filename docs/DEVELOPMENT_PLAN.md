@@ -67,7 +67,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Generated parameter table checked against header in CI
 10. Fuzz-style random input test that only valid outputs or clean errors occur
 
-## Phase 6: Scenario files ◐
+## Phase 6: Scenario files ☑ (#6)
 1. Minimal header-only JSON reader/writer (`wbsim/io/json.h`), no dependencies
 2. Scenario schema: projectile + layered target + options
 3. Loader with validation errors that point to the field
@@ -79,7 +79,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Malformed input tests
 10. Docs: `docs/SCENARIOS.md`
 
-## Phase 7: Monte Carlo and uncertainty
+## Phase 7: Monte Carlo and uncertainty ◐
 1. Seeded ψ0 sampling helper
 2. `RunMonteCarlo(scenario, n, seed)` → percentile summary
 3. Parameter perturbation (± relative bounds per labelled parameter)

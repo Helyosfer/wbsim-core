@@ -153,7 +153,8 @@ WB_TEST(scenario, failed_load_leaves_the_output_unchanged) {
 }
 
 WB_TEST(scenario, round_trip_through_json) {
-    for (const char* name : {"gelatin_block", "head_phantom", "arm_then_torso", "oblique_skull", "custom_expanding"}) {
+    for (const char* name : {"gelatin_block", "gelatin_long_block", "head_phantom", "arm_then_torso", "oblique_skull",
+                             "custom_expanding"}) {
         const std::string path = std::string(WBSIM_SOURCE_DIR) + "/examples/scenarios/" + name + ".json";
         io::Scenario a, b;
         std::vector<Issue> ia, ib;

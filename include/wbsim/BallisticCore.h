@@ -17,6 +17,7 @@
 #include "intracranial.h"
 #include "presets.h"
 #include "input_check.h"
+#include "montecarlo.h"
 #include "forensics/fall.h"
 #include "forensics/casing.h"
 #include "forensics/range_of_fire.h"

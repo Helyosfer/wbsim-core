@@ -23,6 +23,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Scenario files (`wbsim/io/scenario.h`, `docs/SCENARIOS.md`): a shot into a stack of tissue and air layers described in JSON, with presets, overrides, obliquity, seeds and options; errors name the JSON path, unknown keys are rejected. `wbsim-shot --scenario FILE [--trace | --expand]`. JSON Schema in `schema/scenario.schema.json`; five example scenarios, each run by CTest and validated against the schema.
 - `wbsim/io/json.h`: dependency-free JSON reader/writer with line/column errors, duplicate-key and depth limits, full `\u` escape support and round-trip number output.
 
+- Monte Carlo and sensitivity (`wbsim/montecarlo.h`, `docs/UNCERTAINTY.md`): `mc::RunMonteCarlo` draws entry yaw (1–3°), yaw-plane azimuth, fragmentation and bone randomness per shot with per-shot SplitMix64 streams (order-independent, reproducible on every platform) and reports percentiles; `mc::Sensitivity` gives one-at-a-time elasticities of depth, energy, cavity and residual velocity to each penetration constant. New `wbsim-mc` tool; new example `gelatin_long_block.json`.
+
 ### Fixed
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.
 - `wbsim-shot` accepted malformed numbers (`--length 12abc` was read as 12, `--velocity abc` as 0); it now rejects them, validates all inputs before running, and exits with code 2 and a message naming the field.

@@ -7,6 +7,11 @@ foreach(ex gelatin_block head_phantom bleeding_timeline)
     endif()
 endforeach()
 
+add_executable(wbsim-mc wbsim_mc.cpp)
+target_link_libraries(wbsim-mc PRIVATE wbsim::core)
+wbsim_warnings(wbsim-mc)
+install(TARGETS wbsim-mc RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
 add_executable(wbsim-shot wbsim_shot.cpp)
 target_link_libraries(wbsim-shot PRIVATE wbsim::core)
 wbsim_warnings(wbsim-shot)
@@ -29,6 +34,11 @@ if(WBSIM_BUILD_TESTS)
         add_test(NAME scenario_${n} COMMAND wbsim-shot --scenario ${f})
         set_tests_properties(scenario_${n} PROPERTIES PASS_REGULAR_EXPRESSION "\"penetration_depth_m\"")
     endforeach()
+    add_test(NAME wbsim_mc_runs COMMAND wbsim-mc --scenario ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/gelatin_block.json --runs 50)
+    add_test(NAME wbsim_mc_sensitivity
+             COMMAND wbsim-mc --scenario ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/gelatin_block.json --sensitivity)
+    set_tests_properties(wbsim_mc_runs PROPERTIES PASS_REGULAR_EXPRESSION "\"p95\"")
+    set_tests_properties(wbsim_mc_sensitivity PROPERTIES PASS_REGULAR_EXPRESSION "\"cdSide\"")
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
         add_test(NAME scenario_schema
