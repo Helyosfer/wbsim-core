@@ -445,7 +445,10 @@ public:
             inBone = false;
         };
 
-        while (v > 1.0 && s < o.maxLen) {
+        // Half-step tolerance: s accumulates o.dx, so after N steps it can sit a rounding error below N·dx = maxLen,
+        // which used to cost one extra step (a 30 cm run took 1201 steps of 0.25 mm). The run now covers maxLen
+        // rounded to the nearest whole step.
+        while (v > 1.0 && s < o.maxLen - 0.5 * o.dx) {
             const Sample S = sample(pos);
             const TissueParams* T = S.t;
             if (inBone && T != prevT) finishBone(pos);
