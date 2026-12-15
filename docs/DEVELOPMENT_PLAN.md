@@ -31,7 +31,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. `BallisticCore.h` stays as umbrella header; byte-identical validator output (determinism test)
 10. Single-header amalgamation (moved forward from Phase 12) and `docs/ARCHITECTURE.md`
 
-## Phase 3: Unit tests ◐
+## Phase 3: Unit tests ☑ (#3)
 1. Tiny dependency-free test harness (`tests/harness.h`), CTest integration
 2. Vec3 and unit-conversion tests
 3. Tissue preset sanity tests (densities, strengths, tag consistency)
@@ -43,7 +43,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Shotgun table interpolation and inverse tests
 10. Coverage job (gcovr summary in the CI job summary; fails below 90 % lines)
 
-## Phase 4: Physical invariants (property tests)
+## Phase 4: Physical invariants (property tests) ◐
 1. Energy conservation: E0 = E_end + Σ deposited (all presets)
 2. Chained targets equal single target (already in validate; generalize)
 3. Step-size convergence: depth changes < 0.5 % when dx halves
