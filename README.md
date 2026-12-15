@@ -175,6 +175,11 @@ print(r["penetration_depth_m"], r["max_temporary_cavity_diameter_m"])
 print(wbsim.Scenario.block("556-m193", "muscle", length=0.3).monte_carlo(runs=500, threads=4)["residual_velocity_m_s"])
 ```
 
+In the browser: `web/` is a static demo page that runs the C interface compiled to WebAssembly (choose a projectile,
+velocity and tissue; see the energy and temporary-cavity profile and the shot-to-shot scatter). Build it with
+`web/build.sh` (Emscripten; see [docs/BINDINGS.md](docs/BINDINGS.md#webassembly)); CI builds and tests it on every
+pull request.
+
 From C, or any language with a C foreign-function interface: link the `wbsim_c` shared library and include
 [`wbsim/c/wbsim_c.h`](include/wbsim/c/wbsim_c.h).
 
@@ -270,6 +275,7 @@ wbsim-core/
 ├── examples/                       Example programs, the wbsim-shot, wbsim-mc and wbsim-plot CLIs, scenarios/
 ├── src/                            C interface library (wbsim_c)
 ├── python/                         Python package (ctypes), tests and examples
+├── web/                            Browser demo: the C interface compiled to WebAssembly
 ├── bench/                          wbsim-bench micro-benchmark
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
 ├── schema/                         JSON Schema of scenario files
@@ -317,7 +323,7 @@ Reference:
 
 ## Roadmap
 
-Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures, tutorials, a generated validation report and an API reference. Release engineering (version header, install test, pkg-config, vcpkg and Conan drafts, release workflow) is in place for 0.2.0. Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures, tutorials, a generated validation report and an API reference. Release engineering (version header, install test, pkg-config, vcpkg and Conan drafts, release workflow) is in place for 0.2.0. Since then: Python wheels for Linux, macOS and Windows and a WebAssembly browser demo. Later: a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

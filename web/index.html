@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wbsim-core: browser demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>wbsim-core in the browser</h1>
+    <p class="lede">A projectile enters a uniform block of tissue. The open-source
+      <a href="https://github.com/Helyosfer/wbsim-core">wbsim-core</a> model, compiled to WebAssembly, computes how it
+      slows down, where it gives up its energy and how large the temporary cavity is. Everything runs on this page; no
+      data leaves your browser.</p>
+  </header>
+
+  <form id="controls" class="controls" autocomplete="off">
+    <label>Projectile
+      <select id="projectile"></select>
+    </label>
+    <label><span>Impact velocity <output id="velocity-out"></output></span>
+      <input id="velocity" type="range" min="50" max="1100" step="5">
+    </label>
+    <label>Tissue
+      <select id="tissue"></select>
+    </label>
+    <label>Block length
+      <select id="length">
+        <option value="0.15">15 cm</option>
+        <option value="0.3">30 cm</option>
+        <option value="0.6">60 cm</option>
+        <option value="1" selected>100 cm</option>
+      </select>
+    </label>
+  </form>
+  <p id="projectile-desc" class="note"></p>
+
+  <section class="tiles" aria-label="Results">
+    <div class="tile"><span class="k">Penetration</span><span class="v" id="t-depth">–</span><span class="s" id="t-depth-s"></span></div>
+    <div class="tile"><span class="k">Energy deposited</span><span class="v" id="t-energy">–</span><span class="s" id="t-energy-s"></span></div>
+    <div class="tile"><span class="k">Largest temporary cavity</span><span class="v" id="t-cavity">–</span><span class="s" id="t-cavity-s"></span></div>
+    <div class="tile"><span class="k">Scatter, 200 shots</span><span class="v" id="t-mc">–</span><span class="s">5th–95th percentile of depth</span></div>
+  </section>
+
+  <section class="charts">
+    <figure>
+      <figcaption>Energy deposited along the path <span class="unit">J per cm</span></figcaption>
+      <div class="chart" id="chart-energy"></div>
+    </figure>
+    <figure>
+      <figcaption>Temporary cavity outline <span class="unit">cm from the path</span></figcaption>
+      <div class="chart" id="chart-cavity"></div>
+    </figure>
+    <div id="tooltip" class="tooltip" role="status" hidden></div>
+  </section>
+
+  <details>
+    <summary>Table view</summary>
+    <table id="table"><thead><tr><th>Path (cm)</th><th>Velocity (m/s)</th><th>Energy (J/cm)</th><th>Cavity diameter (cm)</th><th>Yaw (°)</th></tr></thead><tbody></tbody></table>
+    <p><a id="csv" download="wbsim-profile.csv" href="#">Download the full profile as CSV</a></p>
+  </details>
+
+  <footer>
+    <p><strong>What this is and is not.</strong> A physics model for education, research and simulation, compared with
+      published gelatin and tissue measurements (see the
+      <a href="https://github.com/Helyosfer/wbsim-core/blob/main/docs/VALIDATION_REPORT.md">validation report</a>).
+      A uniform block is an idealisation: real bodies are layered, and the model's uncertainty is shown by the scatter
+      tile. It makes no prediction about any individual injury or survival and is not a clinical, forensic or
+      ammunition-selection tool.</p>
+    <p id="version" class="note"></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

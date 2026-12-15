@@ -4,9 +4,9 @@ wbsim-core started as the physics core of WBSim, a forensic investigation game i
 
 ## Near term
 
-- **Python bindings** (`pip install wbsim`) — the most requested way to use a model like this in teaching notebooks and research scripts. Until then, `wbsim-shot --json` works from any language.
-- **WebAssembly build and an interactive browser demo** — fire a projectile into a gelatin block and see the cavity profile, without installing anything.
-- **Validation report generator** — a single command that renders every check (model vs. measurement, with citation) into a Markdown/HTML report, published with each release.
+- **Python on PyPI** (`pip install wbsim`) — the bindings and the wheels for Linux, macOS and Windows exist and are tested in CI ([BINDINGS.md](BINDINGS.md)); what remains is the upload with the first release.
+- **Browser demo online** — the WebAssembly build and demo page exist (`web/`); publishing them on GitHub Pages is one switch for the maintainer. Next: layered targets and published data drawn next to the model.
+- **Validation report with each release** — the report is generated ([VALIDATION_REPORT.md](VALIDATION_REPORT.md)); next is an HTML version attached to releases.
 - **English names everywhere** — tissue presets already use English name strings; remaining internal identifiers and the design log are being translated.
 
 ## Model work (needs data — contributions welcome)

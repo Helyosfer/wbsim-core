@@ -49,7 +49,7 @@ predictions and is not a weapon-optimization tool.
 | Data | 24 tissue presets, 8 projectile presets, every constant labelled and cited ([PARAMETERS.md](PARAMETERS.md), generated from the code) |
 | Validation | 90 pass/fail checks: 37 against independent published data, 24 against calibration data, 18 consistency checks, 11 reproduced definitions, plus 4 documented open issues where the model disagrees with data ([VALIDATION_REPORT.md](VALIDATION_REPORT.md), generated on every build) |
 | Uncertainty | Monte Carlo scatter with reproducible seeds, one-at-a-time sensitivity ([UNCERTAINTY.md](UNCERTAINTY.md)) |
-| Interfaces | C++ API with a pluggable `TissueSampler`; stable C interface; Python package (`pip install .`); `wbsim-shot` and `wbsim-mc` CLIs with JSON output; JSON scenario files with a JSON Schema |
+| Interfaces | C++ API with a pluggable `TissueSampler`; stable C interface; Python package (wheels for Linux, macOS, Windows); WebAssembly browser demo; `wbsim-shot` and `wbsim-mc` CLIs with JSON output; JSON scenario files with a JSON Schema |
 | Licence | MIT |
 
 Reproduce the numbers:
@@ -127,7 +127,8 @@ Support from a program would go towards:
 
 1. **Publishing the Python package on PyPI** (the wheels for Linux, macOS and Windows are already built and tested in
    CI), so the model can be used in teaching notebooks without a compiler.
-2. **A browser demo** (WebAssembly) for classrooms, with no installation.
+2. **Hosting and extending the browser demo** (WebAssembly, already in `web/` and tested in CI): layered targets
+   and comparisons with published data, for classrooms with no installation.
 3. **Validation work:** turning more ESTIMATE constants into CALIBRATED or VALIDATION ones as data is found, and an
    automatically generated validation report for each release.
 4. **Review of contributions** from domain experts, who are often not C++ programmers.
@@ -147,9 +148,9 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term: the 0.2.0 release, the Python wheels (built in CI) on PyPI, submitting the vcpkg and Conan recipes, and more validation
-data. Later: a WebAssembly browser demo and a
-standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
+Near term: the 0.2.0 release, the Python wheels (built in CI) on PyPI, the browser demo on GitHub Pages,
+submitting the vcpkg and Conan recipes, and more validation data. Later: a standalone Unreal Engine 5 simulator
+plugin. See [ROADMAP.md](ROADMAP.md).
 
 ## Status and links
 

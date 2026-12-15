@@ -1,0 +1,52 @@
+name: pages
+
+# Publishes the browser demo (web/, compiled to WebAssembly) and the Doxygen API reference (/api/) to GitHub Pages.
+# Off until the maintainer turns it on: Settings > Pages > Source: GitHub Actions, then create the repository
+# variable WBSIM_PAGES = true (Settings > Secrets and variables > Actions > Variables). It can also be run by hand.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.WBSIM_PAGES == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: emscripten/emsdk:7.0.5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the demo
+        run: |
+          web/build.sh site
+          node web/test.mjs site
+      - name: Build the API reference
+        run: |
+          apt-get update -qq && apt-get install -y -qq doxygen
+          mkdir -p build
+          doxygen Doxyfile
+          cp -r build/doxygen/html site/api
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
