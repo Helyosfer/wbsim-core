@@ -1,0 +1,45 @@
+# Python package for the ctypes bindings (python/wbsim). `pip install .` builds the wbsim_c shared library with
+# CMake (scikit-build-core) and puts it next to the wrapper. See docs/BINDINGS.md.
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "wbsim"
+version = "0.1.0"
+description = "Wound ballistics physics core (penetration, cavities, bone, bleeding) with sourced, labelled parameters"
+readme = "python/README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+authors = [{ name = "Helyosfer" }]
+keywords = ["wound ballistics", "terminal ballistics", "forensic science", "simulation", "physics"]
+classifiers = [
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.urls]
+Homepage = "https://github.com/Helyosfer/wbsim-core"
+Documentation = "https://github.com/Helyosfer/wbsim-core/blob/main/docs/BINDINGS.md"
+
+[tool.scikit-build]
+minimum-version = "0.10"
+cmake.build-type = "Release"
+build.targets = ["wbsim_c"]
+wheel.packages = ["python/wbsim"]
+# The library is loaded with ctypes, so the wheel does not depend on the Python ABI.
+wheel.py-api = "py3"
+install.components = ["python"]
+sdist.include = ["include", "src", "python", "CMakeLists.txt", "LICENSE"]
+sdist.exclude = [".github", "tests", "examples", "bench", "tools", "docs", "single_include", "schema"]
+
+[tool.scikit-build.cmake.define]
+WBSIM_BUILD_TESTS = "OFF"
+WBSIM_BUILD_EXAMPLES = "OFF"
+WBSIM_BUILD_BENCH = "OFF"
+WBSIM_BUILD_C_API = "ON"

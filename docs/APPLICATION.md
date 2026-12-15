@@ -48,7 +48,7 @@ predictions and is not a weapon-optimization tool.
 | Data | 24 tissue presets, 8 projectile presets, every constant labelled and cited ([PARAMETERS.md](PARAMETERS.md), generated from the code) |
 | Validation | 90 calibration and validation checks against published measurements ([MODEL.md](MODEL.md), [VALIDATION.md](VALIDATION.md)) |
 | Uncertainty | Monte Carlo scatter with reproducible seeds, one-at-a-time sensitivity ([UNCERTAINTY.md](UNCERTAINTY.md)) |
-| Interfaces | C++ API with a pluggable `TissueSampler`; `wbsim-shot` and `wbsim-mc` CLIs with JSON output; JSON scenario files with a JSON Schema |
+| Interfaces | C++ API with a pluggable `TissueSampler`; stable C interface; Python package (`pip install .`); `wbsim-shot` and `wbsim-mc` CLIs with JSON output; JSON scenario files with a JSON Schema |
 | Licence | MIT |
 
 Reproduce the numbers:
@@ -103,7 +103,9 @@ only with all CI jobs green:
 | 5 Input validation and generated parameter reference | #5 |
 | 6 JSON scenario files and schema | #6 |
 | 7 Monte Carlo and sensitivity | #7 |
-| 8–12 Performance, C API and Python, plots, tutorials, release engineering | planned |
+| 8 Performance: benchmark, multithreaded Monte Carlo | #9 |
+| 9 C interface and Python bindings | #10 |
+| 10–12 Plots, tutorials, release engineering | planned |
 
 ## How AI coding tools are used
 
@@ -118,8 +120,8 @@ what is merged. The rules that keep this safe are written into the repository:
 
 Support from a program would go towards:
 
-1. **Python bindings and packaging** (C API, ctypes wrapper, `pip install`), so the model can be used in teaching
-   notebooks.
+1. **Publishing the Python package** (wheels for every platform on PyPI), so the model can be used in teaching
+   notebooks without a compiler.
 2. **A browser demo** (WebAssembly) for classrooms, with no installation.
 3. **Validation work:** turning more ESTIMATE constants into CALIBRATED or VALIDATION ones as data is found, and an
    automatically generated validation report for each release.
@@ -140,8 +142,7 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term (the remaining phases of the plan): performance and a batch API; a stable C API with Python bindings;
-dependency-free SVG plots of wound profiles and model-versus-data figures; tutorials and API documentation; CMake
+Near term (the remaining phases of the plan): dependency-free SVG plots of wound profiles and model-versus-data figures; tutorials and API documentation; CMake
 package, pkg-config, vcpkg and Conan recipes, and a release workflow. Later: a WebAssembly browser demo and a
 standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
 

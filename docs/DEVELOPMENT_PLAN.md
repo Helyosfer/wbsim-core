@@ -91,7 +91,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Tests
 10. Docs: `docs/UNCERTAINTY.md`
 
-## Phase 8: Performance ☑
+## Phase 8: Performance ☑ (#9)
 1. Micro-benchmark executable (no deps) with stable timer
 2. Baseline numbers recorded in `docs/PERFORMANCE.md`
 3. Hot-path review (allocation in step loop, reserve)
@@ -103,7 +103,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Tests for decimation
 10. Docs update
 
-## Phase 9: C API and Python
+## Phase 9: C API and Python ☑
 1. `wbsim_c.h` stable C ABI (opaque handles)
 2. Shared library target `wbsim_c`
 3. C example

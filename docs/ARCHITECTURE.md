@@ -27,6 +27,7 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 | `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `forensics/casing.h` |
 | `forensics/shotgun.h` | pellet-pattern diameter tables, distance estimate, placement (`shotgun::…`) | `forensics/casing.h`, `vec3.h` |
 | `forensics/fall.h` | body fall trajectory (Cross 2006) | — |
+| `c/wbsim_c.h` | C interface of the `wbsim_c` shared library (`src/wbsim_c.cpp`); used by the Python package | (C header; the library uses `io/scenario.h`, `montecarlo.h`) |
 
 The `io/` headers are not part of the umbrella header or the single-header distribution: include them explicitly.
 

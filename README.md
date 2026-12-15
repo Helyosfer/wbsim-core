@@ -155,7 +155,19 @@ wbsim-mc   --scenario examples/scenarios/gelatin_long_block.json --sensitivity
 
 ## Using the library
 
-The core is header-only. Either copy the single-header distribution `single_include/wbsim/wbsim.h` into your project, or use CMake:
+From Python (see [docs/BINDINGS.md](docs/BINDINGS.md); `pip install .` from a checkout):
+
+```python
+import wbsim
+r = wbsim.shoot("9mm-fmj", "gelatin")
+print(r["penetration_depth_m"], r["max_temporary_cavity_diameter_m"])
+print(wbsim.Scenario.block("556-m193", "muscle", length=0.3).monte_carlo(runs=500, threads=4)["residual_velocity_m_s"])
+```
+
+From C, or any language with a C foreign-function interface: link the `wbsim_c` shared library and include
+[`wbsim/c/wbsim_c.h`](include/wbsim/c/wbsim_c.h).
+
+From C++, the core is header-only. Either copy the single-header distribution `single_include/wbsim/wbsim.h` into your project, or use CMake:
 
 ```cmake
 include(FetchContent)
@@ -216,6 +228,7 @@ ctest --test-dir build --output-on-failure
 | `single_header`, `header_*` | The generated single header is up to date; every header compiles on its own in C++17, 20 and 23 |
 | `parameters_doc_up_to_date`, `scenario_schema` | Generated docs and example scenarios are in sync with the code and the schema |
 | `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
+| `c_api_example`, `python_bindings`, `python_example` | The C interface (compiled as C99) and the Python package |
 
 CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
@@ -228,6 +241,8 @@ wbsim-core/
 ├── single_include/wbsim/wbsim.h    Same library as one generated file (tools/amalgamate.py)
 ├── tests/                          Validation suite, unit/property tests, golden files
 ├── examples/                       Example programs, the wbsim-shot and wbsim-mc CLIs, scenarios/
+├── src/                            C interface library (wbsim_c)
+├── python/                         Python package (ctypes), tests and examples
 ├── bench/                          wbsim-bench micro-benchmark
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
 ├── schema/                         JSON Schema of scenario files
@@ -242,6 +257,7 @@ wbsim-core/
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
 - **[docs/SCENARIOS.md](docs/SCENARIOS.md)**: JSON scenario files for layered targets (with a JSON Schema)
 - **[docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)**: Monte Carlo scatter and sensitivity of outputs to model constants
+- **[docs/BINDINGS.md](docs/BINDINGS.md)**: C interface and Python bindings
 - **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**: benchmark, baseline timings, memory
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
 - **[docs/VALIDATION.md](docs/VALIDATION.md)**: verification: invariants, step-size convergence, determinism
@@ -260,7 +276,7 @@ wbsim-core/
 
 ## Roadmap
 
-Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity. Next: performance work, a C API with Python bindings, SVG plots of wound profiles, tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings. Next: SVG plots of wound profiles, tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 
