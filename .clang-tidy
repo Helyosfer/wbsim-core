@@ -1,0 +1,23 @@
+# Curated checks: bug-prone patterns and real performance issues, not style preferences.
+# Later entries override earlier ones, so exclusions come last.
+#  - branch-clone: range-of-fire classification spells out each class on purpose
+#  - FloatLoopCounter: time stepping and calibration sweeps step a double on purpose
+#  - avoid-pragma-once: every supported compiler implements it
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  portability-*,
+  misc-redundant-expression,
+  misc-misplaced-const,
+  misc-definitions-in-headers,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-branch-clone,
+  -clang-analyzer-security.FloatLoopCounter,
+  -performance-enum-size,
+  -portability-avoid-pragma-once
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/include/wbsim/.*'
