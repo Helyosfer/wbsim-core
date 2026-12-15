@@ -87,6 +87,24 @@ Rules: functions return `WBSIM_OK` (0) or a negative `WBSIM_E_*` code and never 
 a caller-supplied buffer; strings returned by the library are freed with `wbsim_string_free`; scenario handles
 are immutable and thread-safe.
 
+## WebAssembly
+
+`web/build.sh` compiles `src/wbsim_c.cpp` with Emscripten into an ES module (`wbsim.mjs` + `wbsim.wasm`, about
+190 KB) and copies the demo page next to it:
+
+```sh
+docker run --rm -v "$PWD:/src" -w /src -u "$(id -u):$(id -g)" emscripten/emsdk:7.0.5 web/build.sh build-web
+python3 -m http.server -d build-web 8000      # then open http://localhost:8000
+```
+
+`web/wbsim_api.mjs` wraps the C functions for JavaScript (`loadWbsim()` → `shoot({projectile, velocity, tissue,
+length, every, mcRuns, seed})` returning the result JSON, the path profile and an optional Monte Carlo summary). It
+works in browsers and in Node; `web/test.mjs` checks it against the native results (9 mm FMJ in 1 m of gelatin:
+0.5125 m) in CI. The browser has no threads here, so Monte Carlo runs on one thread (same numbers, by design).
+
+The `pages` workflow can publish the demo and the API reference to GitHub Pages. It is off until the maintainer
+enables Pages (Source: GitHub Actions) and sets the repository variable `WBSIM_PAGES` to `true`.
+
 ## ABI versioning
 
 `WBSIM_C_ABI_VERSION` (currently 1) changes whenever an existing struct layout or function signature changes.

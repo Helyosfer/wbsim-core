@@ -195,3 +195,21 @@ jobs:
         with:
           name: api-reference
           path: build/doxygen/html/
+
+  web-demo:
+    # Browser demo: the C interface compiled to WebAssembly (pinned Emscripten), checked under Node against the native
+    # results; the built page is attached to the run.
+    name: web demo (wasm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: emscripten/emsdk:7.0.5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: web/build.sh build-web
+      - name: Test under Node
+        run: node web/test.mjs build-web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-demo
+          path: build-web/

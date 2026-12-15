@@ -156,10 +156,10 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 2. Python wheels with cibuildwheel: manylinux x86_64/aarch64, macOS universal2, Windows AMD64 and x86, sdist ☑
 3. Wheels tested in their build containers and attached to the draft release ☑
 4. `wbsim.__version__` ☑
-5. WebAssembly build of the C interface (Emscripten)
-6. Browser demo page: one projectile, one tissue, depth/energy/cavity plot, no server
-7. CI job building the WebAssembly demo
-8. Publishing the demo (GitHub Pages; enabled by the maintainer)
+5. WebAssembly build of the C interface (Emscripten) ☑
+6. Browser demo page: one projectile, one tissue, depth/energy/cavity plot, no server ☑
+7. CI job building the WebAssembly demo ☑
+8. Publishing the demo (`pages` workflow ready; the maintainer enables Pages and sets `WBSIM_PAGES`)
 9. PyPI upload (maintainer, after the 0.2.0 tag)
-10. Docs: distribution channels in README
+10. Docs: distribution channels in README ☑
 

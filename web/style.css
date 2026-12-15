@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: MIT — wbsim-core browser demo. Colours: the same palette as include/wbsim/io/svg.h. */
+:root {
+  --surface: #ffffff; --raised: #f6f6f6; --ink: #191919; --ink2: #666666; --grid: #e8e8e8; --axis: #9c9c9c;
+  --s1: #257de0; --s3: #00b894; --border: #dcdcdc;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919; --raised: #222222; --ink: #efefef; --ink2: #9c9c9c; --grid: #2e2e2e; --axis: #5c5c5c;
+    --s1: #338ced; --s3: #00a888; --border: #383838;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 8px; }
+a { color: var(--s1); }
+.lede { color: var(--ink2); margin: 0 0 20px; max-width: 70ch; }
+.note { color: var(--ink2); font-size: 0.85rem; margin: 6px 0 0; min-height: 1.3em; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--ink2); }
+.controls select, .controls input[type=range] { font: inherit; color: var(--ink); background: var(--raised);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 180px; }
+.controls input[type=range] { padding: 0; accent-color: var(--s1); min-width: 220px; height: 34px; }
+.controls output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 20px 0; }
+.tile { background: var(--raised); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; }
+.tile .k { font-size: 0.8rem; color: var(--ink2); }
+.tile .v { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 0.8rem; color: var(--ink2); min-height: 1.2em; }
+.charts { position: relative; }
+figure { margin: 0 0 16px; }
+figcaption { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+figcaption .unit { font-weight: 400; color: var(--ink2); margin-left: 6px; font-size: 0.85rem; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart text { fill: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .cross { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.tooltip { position: absolute; pointer-events: none; background: var(--raised); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tooltip b { font-weight: 600; }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--ink2); }
+table { border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink2); font-weight: 500; }
+footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 12px; color: var(--ink2);
+  font-size: 0.85rem; max-width: 75ch; }
