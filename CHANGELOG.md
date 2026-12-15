@@ -25,6 +25,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - Monte Carlo and sensitivity (`wbsim/montecarlo.h`, `docs/UNCERTAINTY.md`): `mc::RunMonteCarlo` draws entry yaw (1–3°), yaw-plane azimuth, fragmentation and bone randomness per shot with per-shot SplitMix64 streams (order-independent, reproducible on every platform) and reports percentiles; `mc::Sensitivity` gives one-at-a-time elasticities of depth, energy, cavity and residual velocity to each penetration constant. New `wbsim-mc` tool; new example `gelatin_long_block.json`.
 
+- `docs/APPLICATION.md`: project summary for open-source support programs; README updated for the new tools and quality gates.
+
 ### Fixed
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.
 - `wbsim-shot` accepted malformed numbers (`--length 12abc` was read as 12, `--velocity abc` as 0); it now rejects them, validates all inputs before running, and exits with code 2 and a message naming the field.

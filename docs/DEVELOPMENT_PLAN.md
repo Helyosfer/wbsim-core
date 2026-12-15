@@ -79,10 +79,10 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Malformed input tests
 10. Docs: `docs/SCENARIOS.md`
 
-## Phase 7: Monte Carlo and uncertainty ◐
+## Phase 7: Monte Carlo and uncertainty ☑ (#7)
 1. Seeded ψ0 sampling helper
 2. `RunMonteCarlo(scenario, n, seed)` → percentile summary
-3. Parameter perturbation (± relative bounds per labelled parameter)
+3. Parameter perturbation (uniform ± step for every constant; per-parameter bounds deferred)
 4. One-at-a-time sensitivity analysis tool
 5. Convergence check of percentiles vs. n
 6. Thread-free determinism (same seed → same output)
@@ -128,7 +128,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 10. Docs: figures explained
 
 ## Phase 11: Documentation
-1. README rewrite for the public launch
+1. README rewrite for the public launch ☑
 2. `docs/MODEL.md` complete review
 3. `docs/VALIDATION.md` generated from the reference run
 4. Tutorial 1: a gelatin block
@@ -137,7 +137,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 7. Doxygen config + CI doc build (warnings as errors)
 8. API comments for every public symbol
 9. FAQ and limitations ("not for clinical or legal use")
-10. `docs/APPLICATION.md`: dossier for open-source programs
+10. `docs/APPLICATION.md`: dossier for open-source programs ☑
 
 ## Phase 12: Release engineering
 1. CMake package config (`find_package(wbsim)`), install test in CI
