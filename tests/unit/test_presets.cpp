@@ -13,9 +13,10 @@ using namespace wb;
 
 namespace {
 std::vector<TissueParams> AllTissues() {
-    return {Gelatin10(), SkullVault(), ThinBone(), Skin(), Muscle(), Liver(), Spleen(), Kidney(),
-            Heart(), FemoralArtery(), Aorta(), VenaCava(), CarotidArtery(), CancellousBone(), Cartilage(), HollowViscus(),
-            FluidOrgan(), SolidOrgan(), Fat(), Airway(), Artery(), Vein(), Lung(), Brain()};
+    return {Gelatin10(),     SkullVault(),     ThinBone(),  Skin(),          Muscle(),     Liver(),
+            Spleen(),        Kidney(),         Heart(),     FemoralArtery(), Aorta(),      VenaCava(),
+            CarotidArtery(), CancellousBone(), Cartilage(), HollowViscus(),  FluidOrgan(), SolidOrgan(),
+            Fat(),           Airway(),         Artery(),    Vein(),          Lung(),       Brain()};
 }
 }  // namespace
 
@@ -52,7 +53,8 @@ WB_TEST(tissue, names_are_unique_lowercase_ascii) {
     std::set<std::string> names;
     for (const TissueParams& t : AllTissues()) {
         WB_CHECK(names.insert(t.name).second);
-        for (const char* c = t.name; *c; ++c) WB_CHECK((*c >= 'a' && *c <= 'z') || *c == '_' || (*c >= '0' && *c <= '9'));
+        for (const char* c = t.name; *c; ++c)
+            WB_CHECK((*c >= 'a' && *c <= 'z') || *c == '_' || (*c >= '0' && *c <= '9'));
     }
 }
 
