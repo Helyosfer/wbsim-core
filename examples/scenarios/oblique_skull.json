@@ -1,0 +1,12 @@
+{
+  "wbsim_scenario": 1,
+  "description": "Low-velocity round-nose bullet striking a skull plate at a grazing angle: the normal velocity component cannot initiate fracture, so it ricochets.",
+  "projectile": { "preset": "38-lrn", "velocity": 150 },
+  "target": {
+    "layers": [
+      { "tissue": "skull_vault", "thickness": 0.006 },
+      { "tissue": "brain",       "thickness": 0.120 }
+    ]
+  },
+  "shot": { "obliquity_deg": 75 }
+}

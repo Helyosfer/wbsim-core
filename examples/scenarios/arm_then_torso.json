@@ -1,0 +1,17 @@
+{
+  "wbsim_scenario": 1,
+  "description": "Re-entry: the projectile perforates an upper arm, crosses 5 cm of air and enters the chest wall. Velocity, yaw and direction carry across the gap.",
+  "projectile": { "preset": "9mm-fmj" },
+  "target": {
+    "layers": [
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "tissue": "muscle", "thickness": 0.075 },
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "air": 0.05 },
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "tissue": "fat",    "thickness": 0.010 },
+      { "tissue": "muscle", "thickness": 0.020 },
+      { "tissue": "lung",   "thickness": 0.150 }
+    ]
+  }
+}

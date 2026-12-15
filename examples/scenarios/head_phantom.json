@@ -1,0 +1,15 @@
+{
+  "wbsim_scenario": 1,
+  "description": "Through-and-through shot of a layered head phantom: skin, skull, brain (cavity confined by the skull), skull, skin. Seeded, so bevel ratios are drawn reproducibly.",
+  "projectile": { "preset": "9mm-fmj" },
+  "target": {
+    "layers": [
+      { "tissue": "skin",        "thickness": 0.004 },
+      { "tissue": "skull_vault", "thickness": 0.006 },
+      { "tissue": "brain",       "thickness": 0.140, "confine_radius": 0.07 },
+      { "tissue": "skull_vault", "thickness": 0.006 },
+      { "tissue": "skin",        "thickness": 0.004 }
+    ]
+  },
+  "options": { "seed": 42 }
+}
