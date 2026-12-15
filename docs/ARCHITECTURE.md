@@ -20,10 +20,18 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 | `intracranial.h` | `Intracranial`: closed-skull pressure, indirect/explosive fracture probability, radial and concentric fractures | `penetration.h` |
 | `input_check.h` | `CheckProjectile`, `CheckTissue`, `CheckOptions`, `CheckConstants` (errors and warnings, no exceptions), `PenetrateChecked` | `penetration.h` |
 | `presets.h` | projectile presets (`SteelBB`, `Fmj9`, `Jhp9`, `Lrn38`, `M193`, …), `Grain`, `Inch` | `projectile.h` |
+| `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
+| `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
 | `forensics/casing.h` | cartridge-case ejection (`casing::Eject`, zones, deterministic `casing::Rng`) | `vec3.h` |
-| `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `forensics/casing.h` |
-| `forensics/shotgun.h` | pellet-pattern diameter tables, distance estimate, placement (`shotgun::…`) | `forensics/casing.h` |
+| `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
+| `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
+| `forensics/casing.h` |
+| `forensics/shotgun.h` | pellet-pattern diameter tables, distance estimate, placement (`shotgun::…`) | `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
+| `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
+| `forensics/casing.h` |
 | `forensics/fall.h` | body fall trajectory (Cross 2006) | — |
+
+The `io/` headers are not part of the umbrella header or the single-header distribution: include them explicitly.
 
 Include only what you need (`#include <wbsim/penetration.h>` for the integrator alone), or the umbrella header.
 Every header compiles on its own in C++17, C++20 and C++23 (`headers_cxx*` tests).

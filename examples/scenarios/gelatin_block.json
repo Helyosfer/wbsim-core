@@ -1,0 +1,6 @@
+{
+  "wbsim_scenario": 1,
+  "description": "9 mm FMJ into a 50 cm block of 10 % ordnance gelatin (the standard test medium).",
+  "projectile": { "preset": "9mm-fmj" },
+  "target": { "layers": [ { "tissue": "gelatin", "thickness": 0.50 } ] }
+}

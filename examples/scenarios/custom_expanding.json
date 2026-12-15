@@ -1,0 +1,16 @@
+{
+  "wbsim_scenario": 1,
+  "description": "A projectile defined from scratch (no preset): 10 mm, 11.7 g expanding bullet into a custom tissue simulant. All values are illustrative, not a real load.",
+  "projectile": {
+    "diameter": 0.010, "mass": 0.0117, "length": 0.016, "velocity": 330,
+    "nose": "hollow_point", "yaw_length": null, "entry_yaw_deg": 2,
+    "expansion": { "ratio": 1.5, "min_velocity": 250, "length": 0.02 }
+  },
+  "target": {
+    "layers": [
+      { "tissue": { "name": "denim_like_layer", "preset": "skin", "strength": 5.0e6 }, "thickness": 0.002 },
+      { "tissue": { "name": "soft_simulant", "density": 1030, "strength": 2.4e6 }, "thickness": 0.60 }
+    ]
+  },
+  "options": { "record_every": 40 }
+}

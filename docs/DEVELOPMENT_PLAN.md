@@ -55,7 +55,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Invariant report table in `docs/VALIDATION.md`
 10. CI job runs invariants in Release and Debug
 
-## Phase 5: Input validation and errors ◐
+## Phase 5: Input validation and errors ☑ (#5)
 1. `Validate(const TissueParams&)` returning a list of issues
 2. `Validate(const ProjectileParams&)`
 3. Options/Constants validation
@@ -67,7 +67,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Generated parameter table checked against header in CI
 10. Fuzz-style random input test that only valid outputs or clean errors occur
 
-## Phase 6: Scenario files
+## Phase 6: Scenario files ◐
 1. Minimal header-only JSON reader/writer (`wbsim/io/json.h`), no dependencies
 2. Scenario schema: projectile + layered target + options
 3. Loader with validation errors that point to the field

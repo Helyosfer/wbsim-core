@@ -261,6 +261,10 @@ public:
                         R.boneEvents.push_back(cur);
                         lat = (lat - dir * lat.Dot(dir)).Norm();
                         pos = prevPos;
+                        // If the arrival point is already inside the plate (the shot starts on its surface, or the
+                        // re-entry search placed it just inside), leave along the reflected direction; otherwise
+                        // the next sample finds the same plate and the ricochet test repeats on the spot.
+                        for (int k = 0; k < 64 && sample(pos).t == T; ++k) pos = pos + dir * o.dx;
                         continue;
                     }
                 }

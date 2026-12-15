@@ -3,56 +3,59 @@
 //
 //   wbsim-shot --projectile 9mm-fmj --velocity 380 --tissue gelatin --length 0.5 --json
 #include "wbsim/BallisticCore.h"
+#include "wbsim/io/scenario.h"
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <sstream>
 #include <string>
 
 namespace {
 
-struct NamedProjectile {
-    const char* name;
-    const char* description;
-    wb::ProjectileParams (*make)();
-};
-const NamedProjectile kProjectiles[] = {
-    {"9mm-fmj", "9x19 mm 124 gr full metal jacket, 360 m/s", [] { return wb::Fmj9(); }},
-    {"9mm-jhp", "9x19 mm jacketed hollow point (expanding), 350 m/s", [] { return wb::Jhp9(); }},
-    {"38-lrn", ".38 Special 158 gr lead round nose, 304.5 m/s", [] { return wb::Lrn38(); }},
-    {"45-fmj", ".45 ACP 230 gr full metal jacket, 255 m/s", [] { return wb::Fmj45(); }},
-    {"357sig-fn", ".357 SIG 125 gr flat nose, 410 m/s", [] { return wb::Sig357Fn(); }},
-    {"556-m193", "5.56x45 mm M193 55 gr (yaws and fragments), 960 m/s", [] { return wb::M193(); }},
-    {"762x39-fmj", "7.62x39 mm 123 gr full metal jacket, 715 m/s", [] { return wb::Fmj762x39(); }},
-    {"steel-bb", "4.5 mm steel sphere, 150 m/s", [] { return wb::SteelBB(150.0); }},
-};
-
-struct NamedTissue {
-    const char* name;
-    wb::TissueParams (*make)();
-};
-const NamedTissue kTissues[] = {
-    {"gelatin", [] { return wb::Gelatin10(); }}, {"muscle", [] { return wb::Muscle(); }},
-    {"skin", [] { return wb::Skin(); }},         {"brain", [] { return wb::Brain(); }},
-    {"liver", [] { return wb::Liver(); }},       {"spleen", [] { return wb::Spleen(); }},
-    {"kidney", [] { return wb::Kidney(); }},     {"heart", [] { return wb::Heart(); }},
-    {"lung", [] { return wb::Lung(); }},         {"fat", [] { return wb::Fat(); }},
-};
-
 void Usage() {
-    std::printf("usage: wbsim-shot [--projectile NAME] [--velocity M_PER_S] [--tissue NAME] [--length M] [--json]\n\n");
-    std::printf("Fires one projectile along +x into a homogeneous block and reports penetration, cavity and yaw.\n\n");
+    std::printf("usage: wbsim-shot [--projectile NAME] [--velocity M_PER_S] [--tissue NAME] [--length M] [--json]\n");
+    std::printf("       wbsim-shot --scenario FILE.json [--trace | --expand]\n\n");
+    std::printf("Fires one projectile along +x into a homogeneous block and reports penetration, cavity and yaw.\n");
+    std::printf("--scenario runs a layered target described in JSON (docs/SCENARIOS.md) and prints JSON;\n");
+    std::printf("--expand prints the scenario with every preset expanded instead of running it.\n\n");
     std::printf("projectiles:\n");
-    for (const auto& p : kProjectiles) std::printf("  %-11s %s\n", p.name, p.description);
+    for (const auto& p : wb::io::ProjectilePresets()) std::printf("  %-11s %s\n", p.name, p.description);
     std::printf("tissues:\n ");
-    for (const auto& t : kTissues) std::printf(" %s", t.name);
+    for (const auto& t : wb::io::TissuePresets()) std::printf(" %s", t.name);
     std::printf("\n\ndefaults: --projectile 9mm-fmj --tissue gelatin --length 1.0 (velocity: the preset's)\n");
+}
+
+int RunScenarioFile(const std::string& path, bool trace, bool expand) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        std::fprintf(stderr, "error: cannot open scenario file '%s'\n", path.c_str());
+        return 2;
+    }
+    std::stringstream buf;
+    buf << in.rdbuf();
+    wb::io::Scenario sc;
+    std::vector<wb::Issue> issues;
+    const bool ok = wb::io::LoadScenario(buf.str(), sc, issues);
+    for (const wb::Issue& i : issues) std::fprintf(stderr, "%s: %s\n", path.c_str(), wb::Format(i).c_str());
+    if (!ok) return 2;
+    if (expand) {
+        std::printf("%s\n", wb::json::Dump(wb::io::ScenarioToJson(sc), 2).c_str());
+        return 0;
+    }
+    if (trace && sc.options.recordEvery == 0) sc.options.recordEvery = 4;
+    const wb::Core core;
+    const wb::Result r = wb::io::RunScenario(core, sc);
+    std::printf("%s\n", wb::json::Dump(wb::io::ResultToJson(sc, r), 2).c_str());
+    return 0;
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
-    std::string projectile = "9mm-fmj", tissue = "gelatin";
+    std::string projectile = "9mm-fmj", tissue = "gelatin", scenarioFile;
+    bool trace = false, expand = false;
     double velocity = 0.0, length = 1.0;
     bool haveVelocity = false;
     bool json = false;
@@ -85,6 +88,12 @@ int main(int argc, char** argv) {
             length = number(next());
         else if (a == "--json")
             json = true;
+        else if (a == "--scenario")
+            scenarioFile = next();
+        else if (a == "--trace")
+            trace = true;
+        else if (a == "--expand")
+            expand = true;
         else if (a == "--help" || a == "-h") {
             Usage();
             return 0;
@@ -95,12 +104,10 @@ int main(int argc, char** argv) {
         }
     }
 
-    const NamedProjectile* P = nullptr;
-    for (const auto& p : kProjectiles)
-        if (projectile == p.name) P = &p;
-    const NamedTissue* T = nullptr;
-    for (const auto& t : kTissues)
-        if (tissue == t.name) T = &t;
+    if (!scenarioFile.empty()) return RunScenarioFile(scenarioFile, trace, expand);
+
+    const wb::io::ProjectilePreset* P = wb::io::FindProjectilePreset(projectile);
+    const wb::io::TissuePreset* T = wb::io::FindTissuePreset(tissue);
     if (!P || !T) {
         std::fprintf(stderr, "unknown %s\n\n", P ? "tissue" : "projectile");
         Usage();
