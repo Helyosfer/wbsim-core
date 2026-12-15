@@ -12,8 +12,8 @@ int main() {
 
     Options opt;
     opt.recordEvery = 40;  // one record every 40 steps = 1 cm (step is 0.25 mm)
-    const Result r = core.Penetrate(bullet, [&gel](const Vec3&) { return Sample{&gel, {}}; },
-                                    {0, 0, 0}, {1, 0, 0}, opt);
+    const Result r =
+        core.Penetrate(bullet, [&gel](const Vec3&) { return Sample{&gel, {}}; }, {0, 0, 0}, {1, 0, 0}, opt);
 
     std::printf("9 mm FMJ, 360 m/s, 10%% gelatin\n");
     std::printf("  penetration depth      %6.1f cm\n", r.depth * 100);

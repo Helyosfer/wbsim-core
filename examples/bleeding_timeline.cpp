@@ -16,13 +16,15 @@ int main() {
     const Result r = core.Penetrate(Fmj9(360.0), thigh, {0, 0, 0}, {1, 0, 0}, opt);
 
     std::vector<const TissueParams*> byId(32, nullptr);
-    byId[skin.id] = &skin; byId[muscle.id] = &muscle; byId[femoral.id] = &femoral;
+    byId[skin.id] = &skin;
+    byId[muscle.id] = &muscle;
+    byId[femoral.id] = &femoral;
 
     const std::vector<OrganDamage> damage = AssessDamage(core.K, r, byId);
     std::printf("Injury (9 mm FMJ, 360 m/s, thigh)\n");
     for (const OrganDamage& d : damage)
-        std::printf("  %-16s path %4.1f cm  energy %5.0f J  devitalized %5.1f g\n",
-                    d.name, d.path * 100, d.energy, d.devitalizedMass * 1e3);
+        std::printf("  %-16s path %4.1f cm  energy %5.0f J  devitalized %5.1f g\n", d.name, d.path * 100, d.energy,
+                    d.devitalizedMass * 1e3);
 
     const BleedingConstants bc;
     const std::vector<BleedingSource> sources = FindBleedingSources(bc, r, damage, byId);

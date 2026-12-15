@@ -18,8 +18,8 @@ int main() {
     const char* kinds[] = {"perforation", "embedded", "ricochet"};
     for (const BoneEvent& e : r.boneEvents)
         std::printf("  bone: %-11s  defect %.1f -> %.1f mm  bevelled %-3s  v %.0f -> %.0f m/s\n",
-                    kinds[static_cast<int>(e.kind)], e.arrivalD * 1e3, e.departureD * 1e3,
-                    e.beveled ? "yes" : "no", e.vBefore, e.vAfter);
+                    kinds[static_cast<int>(e.kind)], e.arrivalD * 1e3, e.departureD * 1e3, e.beveled ? "yes" : "no",
+                    e.vBefore, e.vAfter);
 
     const IntracranialResult icp = Intracranial(core.K, r, {brain.id}, bullet.m);
     std::printf("  energy deposited in brain   %.0f J\n", icp.energyBrain);
@@ -29,7 +29,7 @@ int main() {
     std::printf("  P(indirect fracture)        %.2f\n", icp.probIndirect);
     std::printf("  P(explosive fracture)       %.2f\n", icp.probExplosive);
     for (const RadialFractureSet& rf : icp.radials)
-        std::printf("  radial fractures at bone event %d: %d lines, ~%.1f cm\n",
-                    rf.boneEventIndex, rf.count, rf.length * 100);
+        std::printf("  radial fractures at bone event %d: %d lines, ~%.1f cm\n", rf.boneEventIndex, rf.count,
+                    rf.length * 100);
     return r.boneEvents.empty() ? 1 : 0;
 }
