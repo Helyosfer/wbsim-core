@@ -154,3 +154,25 @@ jobs:
           cd "$RUNNER_TEMP"
           WBSIM_SOURCE_DIR="$GITHUB_WORKSPACE" python "$GITHUB_WORKSPACE/python/tests/test_wbsim.py"
           python "$GITHUB_WORKSPACE/python/examples/penetration_vs_velocity.py"
+
+  figures:
+    # Regenerates the documentation figures and attaches them, with a CSV of a head-phantom trace, to the run.
+    name: figures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build wbsim-plot
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_BUILD_TESTS=OFF -DWBSIM_BUILD_C_API=OFF -DWBSIM_BUILD_BENCH=OFF
+          cmake --build build --parallel --target wbsim-plot
+      - name: Generate
+        run: |
+          mkdir -p figures
+          build/examples/wbsim-plot --figures figures
+          build/examples/wbsim-plot --scenario examples/scenarios/head_phantom.json --plot profile \
+              --out figures/head_phantom_profile.svg --csv figures/head_phantom_steps.csv
+      - uses: actions/upload-artifact@v7
+        with:
+          name: figures
+          path: figures/

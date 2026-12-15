@@ -84,6 +84,12 @@ ctest --test-dir build --output-on-failure
 
 The full model, with every equation, parameter table and limitation, is in **[docs/MODEL.md](docs/MODEL.md)**.
 
+<p align="center">
+  <img src="docs/figures/wound_profile_9mm_fmj.svg" alt="Computed wound profile of a 9 mm FMJ bullet in 10 % gelatin: temporary and permanent cavity along the path" width="760">
+</p>
+
+The figure is drawn by the library itself (`wbsim-plot`); more in [docs/FIGURES.md](docs/FIGURES.md).
+
 ### Confidence labels
 
 | Label | Meaning |
@@ -104,7 +110,11 @@ The penetration of a steel sphere in 10 % gelatin, calibrated against Jussila 20
 | 180 m/s | 86 mm | 85 mm (Fackler 1985: 85 ± 5) |
 | 250 m/s | 127 mm | 127 mm |
 
-Some checks that were **not** fitted and still agree: the sphere energy loss measured by Maiden 2014 (98.2 vs 98.8 J/m), Kerkhoff's velocity-independent deflection (6.45–6.55°), the 9 mm peak temporary cavity diameter of Keys 2015 (10.0 cm), and the intracranial pressures of Dittmann and Watkins. Every check, with its target range and citation, is printed by `wbsim_validate`. The bibliography is in [docs/REFERENCES.md](docs/REFERENCES.md).
+<p align="center">
+  <img src="docs/figures/calibration_steel_sphere.svg" alt="Steel sphere penetration depth against impact velocity: model and Jussila 2004 regression" width="760">
+</p>
+
+Some checks that were **not** fitted and still agree: the sphere energy loss measured by Maiden 2014 (98.2 vs 98.8 J/m), Kerkhoff's velocity-independent deflection (6.46° and 6.53° at 300 and 420 m/s, against the 360 m/s value it was fitted to), the path pressure of a 3 mm sphere in Watkins' brain model (55 vs 65 kPa), and the energy a 6 mm sphere deposits in pig muscle (346 vs 400 J, Jussila 2005). Other agreements, such as the 9 mm peak temporary cavity of Keys 2015 (10.0 cm) and the intracranial pressures of Dittmann and Watkins, are calibrations and are labelled as such. Every check, with its target range and citation, is printed by `wbsim_validate`. The bibliography is in [docs/REFERENCES.md](docs/REFERENCES.md).
 
 ## Command-line tools
 
@@ -149,6 +159,7 @@ Layered targets are described in JSON ([docs/SCENARIOS.md](docs/SCENARIOS.md), v
 wbsim-shot --scenario examples/scenarios/arm_then_torso.json          # per-layer energy, exit, deflection
 wbsim-mc   --scenario examples/scenarios/head_phantom.json --runs 500  # shot-to-shot scatter (percentiles)
 wbsim-mc   --scenario examples/scenarios/gelatin_long_block.json --sensitivity
+wbsim-plot --scenario examples/scenarios/head_phantom.json --plot profile --out profile.svg --csv steps.csv
 ```
 
 `wbsim-mc` draws the entry yaw (1–3°, Fackler 1987) and the other random inputs per shot with a reproducible seed, and reports p05/p50/p95. `--sensitivity` shows how much each output changes when each model constant changes by ±10 %.
@@ -229,6 +240,7 @@ ctest --test-dir build --output-on-failure
 | `parameters_doc_up_to_date`, `scenario_schema` | Generated docs and example scenarios are in sync with the code and the schema |
 | `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
 | `c_api_example`, `python_bindings`, `python_example` | The C interface (compiled as C99) and the Python package |
+| `figures_up_to_date`, `wbsim_plot_*` | Documentation figures are regenerated, well-formed and unchanged |
 
 CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
@@ -257,6 +269,7 @@ wbsim-core/
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
 - **[docs/SCENARIOS.md](docs/SCENARIOS.md)**: JSON scenario files for layered targets (with a JSON Schema)
 - **[docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)**: Monte Carlo scatter and sensitivity of outputs to model constants
+- **[docs/FIGURES.md](docs/FIGURES.md)**: generated figures and the `wbsim-plot` tool
 - **[docs/BINDINGS.md](docs/BINDINGS.md)**: C interface and Python bindings
 - **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**: benchmark, baseline timings, memory
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
@@ -276,7 +289,7 @@ wbsim-core/
 
 ## Roadmap
 
-Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings. Next: SVG plots of wound profiles, tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures. Next: tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

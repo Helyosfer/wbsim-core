@@ -103,7 +103,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Tests for decimation
 10. Docs update
 
-## Phase 9: C API and Python ☑
+## Phase 9: C API and Python ☑ (#10)
 1. `wbsim_c.h` stable C ABI (opaque handles)
 2. Shared library target `wbsim_c`
 3. C example
@@ -115,7 +115,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. ABI versioning macro
 10. Docs: `docs/BINDINGS.md`
 
-## Phase 10: Visual outputs
+## Phase 10: Visual outputs ☑
 1. CSV export of step records
 2. Dependency-free SVG plot writer (energy deposition vs depth)
 3. SVG wound-track profile (temporary/permanent cavity radius vs depth)
