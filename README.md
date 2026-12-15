@@ -7,7 +7,7 @@
 
 **An engine-independent wound ballistics physics core where every number has a source.**
 
-wbsim-core simulates what happens when a projectile enters tissue: how deep it goes, how it yaws and deflects, the temporary and permanent cavity it creates, how it perforates skin and bone, the pressure it causes inside a closed skull, how much tissue is devitalized, and how fast the resulting injuries bleed. It is a single C++17 header with no dependencies beyond the standard library, and it ships with a validation suite that compares the model against published measurements.
+wbsim-core simulates what happens when a projectile enters tissue: how deep it goes, how it yaws and deflects, the temporary and permanent cavity it creates, how it perforates skin and bone, the pressure it causes inside a closed skull, how much tissue is devitalized, and how fast the resulting injuries bleed. It is a header-only C++17 library with no dependencies beyond the standard library (also available as one generated header), and it ships with a validation suite that compares the model against published measurements.
 
 Each parameter carries one of four labels: **CALIBRATED**, **VALIDATION**, **SOURCE** or **ESTIMATE**. You can always tell a fitted number from a measured one, a sourced one and an assumption.
 
@@ -38,9 +38,10 @@ Films and games almost always get wound ballistics wrong: bullets throw people a
 
 wbsim-core puts that literature into a small, testable model:
 
-- **Transparent.** One readable header (~1,500 lines). Every constant states its value, its label and its source in the code itself.
+- **Transparent.** About 3,300 lines of headers in small modules (penetration, damage, bleeding, skull, forensics, I/O). Every constant states its value, unit, label and source in the code itself, and [docs/PARAMETERS.md](docs/PARAMETERS.md) is generated from those comments.
 - **Checked against data.** `ctest` runs 90 calibration and validation checks: gelatin depth and energy loss, skin and skull perforation thresholds, intracranial pressure, devitalized muscle mass, bleeding consistency and more. A regression guard stops calibrated outputs from drifting silently.
-- **Honest about what it doesn't know.** Unknowns are labelled ESTIMATE, open conflicts with the literature are documented, and visual conveniences are kept separate from physics.
+- **Honest about what it doesn't know.** Unknowns are labelled ESTIMATE, open conflicts with the literature are documented, and visual conveniences are kept separate from physics. Monte Carlo and sensitivity tools ([docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)) show which constants actually matter.
+- **Engineered like infrastructure.** Byte-identical results on Linux, macOS and Windows; strict warnings as errors on GCC, Clang and MSVC; AddressSanitizer and UBSan; clang-tidy and cppcheck; line coverage gated at 90 %; 74 unit and property tests on top of the validation suite.
 - **Embeddable.** No engine and no allocator assumptions. You supply a `TissueSampler`: any function from a 3D position to a tissue (slabs, meshes, voxel atlases, signed-distance fields). The same header already runs inside an Unreal Engine 5 game and in the standalone test suite.
 
 ## Quick start
@@ -105,7 +106,7 @@ The penetration of a steel sphere in 10 % gelatin, calibrated against Jussila 20
 
 Some checks that were **not** fitted and still agree: the sphere energy loss measured by Maiden 2014 (98.2 vs 98.8 J/m), Kerkhoff's velocity-independent deflection (6.45–6.55°), the 9 mm peak temporary cavity diameter of Keys 2015 (10.0 cm), and the intracranial pressures of Dittmann and Watkins. Every check, with its target range and citation, is printed by `wbsim_validate`. The bibliography is in [docs/REFERENCES.md](docs/REFERENCES.md).
 
-## Command-line tool
+## Command-line tools
 
 `wbsim-shot` fires one projectile into a homogeneous block. With `--json` it becomes a bridge to Python, R, MATLAB or JavaScript:
 
@@ -122,13 +123,43 @@ print(json.loads(out)["penetration_depth_m"])
 
 Run `wbsim-shot --help` for the list of projectiles and tissues.
 
+Layered targets are described in JSON ([docs/SCENARIOS.md](docs/SCENARIOS.md), validated by a [JSON Schema](schema/scenario.schema.json)):
+
+```json
+{
+  "wbsim_scenario": 1,
+  "description": "Re-entry: the projectile perforates an upper arm, crosses 5 cm of air and enters the chest wall. Velocity, yaw and direction carry across the gap.",
+  "projectile": { "preset": "9mm-fmj" },
+  "target": {
+    "layers": [
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "tissue": "muscle", "thickness": 0.075 },
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "air": 0.05 },
+      { "tissue": "skin",   "thickness": 0.003 },
+      { "tissue": "fat",    "thickness": 0.010 },
+      { "tissue": "muscle", "thickness": 0.020 },
+      { "tissue": "lung",   "thickness": 0.150 }
+    ]
+  }
+}
+```
+
+```bash
+wbsim-shot --scenario examples/scenarios/arm_then_torso.json          # per-layer energy, exit, deflection
+wbsim-mc   --scenario examples/scenarios/head_phantom.json --runs 500  # shot-to-shot scatter (percentiles)
+wbsim-mc   --scenario examples/scenarios/gelatin_long_block.json --sensitivity
+```
+
+`wbsim-mc` draws the entry yaw (1–3°, Fackler 1987) and the other random inputs per shot with a reproducible seed, and reports p05/p50/p95. `--sensitivity` shows how much each output changes when each model constant changes by ±10 %.
+
 ## Using the library
 
 The core is header-only. Either copy the single-header distribution `single_include/wbsim/wbsim.h` into your project, or use CMake:
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(wbsim_core GIT_REPOSITORY https://github.com/Helyosfer/wbsim-core.git GIT_TAG v0.1.0)
+FetchContent_Declare(wbsim_core GIT_REPOSITORY https://github.com/Helyosfer/wbsim-core.git GIT_TAG main)
 FetchContent_MakeAvailable(wbsim_core)
 target_link_libraries(my_app PRIVATE wbsim::core)
 ```
@@ -168,7 +199,7 @@ The [`examples/`](examples/) folder has three complete programs:
 
 ## Building and testing
 
-Requirements: a C++17 compiler (GCC 9+, Clang 10+, MSVC 2019+), CMake 3.16+. Python 3 is optional and only used for the reference check.
+Requirements: a C++17 compiler (GCC 9+, Clang 10+, MSVC 2019+), CMake 3.16+. Python 3 is optional and only used for the reference, documentation and schema checks.
 
 ```bash
 cmake -S . -B build -DWBSIM_BUILD_CALIBRATION=ON
@@ -178,11 +209,15 @@ ctest --test-dir build --output-on-failure
 
 | Test | What it checks |
 |---|---|
-| `validate` | Every calibration and validation check passes (`wbsim_validate`) |
+| `validate` | All 90 calibration and validation checks pass (`wbsim_validate`) |
 | `reference` | Calibrated outputs match [`tests/reference.txt`](tests/reference.txt) within 1 % |
-| `example_*`, `wbsim_shot_*` | Examples and the CLI build and run |
+| `determinism` | The validator's full output is byte-identical to a committed golden file, on every platform |
+| `unit_*` | 74 unit and property tests: conservation, monotonicity, step-size convergence, input validation, JSON, Monte Carlo |
+| `single_header`, `header_*` | The generated single header is up to date; every header compiles on its own in C++17, 20 and 23 |
+| `parameters_doc_up_to_date`, `scenario_schema` | Generated docs and example scenarios are in sync with the code and the schema |
+| `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
 
-CI runs on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) for every push and pull request.
+CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Repository layout
 
@@ -191,8 +226,8 @@ wbsim-core/
 ├── include/wbsim/                  The library (header-only, C++17), one header per module
 │   └── BallisticCore.h             Umbrella header: includes every module
 ├── single_include/wbsim/wbsim.h    Same library as one generated file (tools/amalgamate.py)
-├── tests/                          Validation suite, reference values, regression check
-├── examples/                       Example programs and the wbsim-shot CLI
+├── tests/                          Validation suite, unit/property tests, golden files
+├── examples/                       Example programs, the wbsim-shot and wbsim-mc CLIs, scenarios/
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
 ├── schema/                         JSON Schema of scenario files
 ├── tools/                          Amalgamation, parameter-doc, format and clang-tidy scripts
@@ -211,6 +246,7 @@ wbsim-core/
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
 - **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**: building, tests, sanitizers, static analysis
 - **[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)**: the 12-phase plan towards 1.0
+- **[docs/APPLICATION.md](docs/APPLICATION.md)**: project summary for open-source support programs
 - **[CHANGELOG.md](CHANGELOG.md)**: release history
 
 ## Scope and ethics
@@ -222,7 +258,7 @@ wbsim-core/
 
 ## Roadmap
 
-Next up: Python bindings, a WebAssembly browser demo, an auto-generated validation report, and a standalone Unreal Engine 5 simulator plugin. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity. Next: performance work, a C API with Python bindings, SVG plots of wound profiles, tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 
