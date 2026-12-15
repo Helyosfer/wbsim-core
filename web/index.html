@@ -10,13 +10,24 @@
 <main>
   <header>
     <h1>wbsim-core in the browser</h1>
-    <p class="lede">A projectile enters a uniform block of tissue. The open-source
+    <p class="lede">A projectile enters a block of tissue or a layered target. The open-source
       <a href="https://github.com/Helyosfer/wbsim-core">wbsim-core</a> model, compiled to WebAssembly, computes how it
       slows down, where it gives up its energy and how large the temporary cavity is. Everything runs on this page; no
       data leaves your browser.</p>
   </header>
 
   <form id="controls" class="controls" autocomplete="off">
+    <label>Target
+      <select id="target">
+        <option value="block" selected>Uniform block of tissue</option>
+        <optgroup label="Layered example scenarios">
+          <option value="head_phantom">Head phantom: skin, skull, brain</option>
+          <option value="arm_then_torso">Arm, air gap, then chest wall</option>
+          <option value="oblique_skull">Skull at a grazing angle</option>
+          <option value="custom_expanding">Custom expanding bullet, custom simulant</option>
+        </optgroup>
+      </select>
+    </label>
     <label>Projectile
       <select id="projectile"></select>
     </label>
@@ -46,7 +57,7 @@
 
   <section class="charts">
     <figure>
-      <figcaption>Energy deposited along the path <span class="unit">J per cm</span></figcaption>
+      <figcaption>Energy deposited along the path <span class="unit">J per cm; dashed lines are layer boundaries</span></figcaption>
       <div class="chart" id="chart-energy"></div>
     </figure>
     <figure>
@@ -58,7 +69,7 @@
 
   <details>
     <summary>Table view</summary>
-    <table id="table"><thead><tr><th>Path (cm)</th><th>Velocity (m/s)</th><th>Energy (J/cm)</th><th>Cavity diameter (cm)</th><th>Yaw (°)</th></tr></thead><tbody></tbody></table>
+    <table id="table"><thead><tr><th>Path (cm)</th><th>Velocity (m/s)</th><th>Energy (J/cm)</th><th>Cavity diameter (cm)</th><th>Yaw (°)</th><th>Layer</th></tr></thead><tbody></tbody></table>
     <p><a id="csv" download="wbsim-profile.csv" href="#">Download the full profile as CSV</a></p>
   </details>
 

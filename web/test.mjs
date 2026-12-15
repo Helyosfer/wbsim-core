@@ -32,5 +32,15 @@ assert.ok(r.mc.depth.p05 <= r.mc.depth.p50 && r.mc.depth.p50 <= r.mc.depth.p95);
 assert.throws(() => wb.shoot({ projectile: "nope", velocity: 0, tissue: "gelatin", length: 1 }), /nope|projectile/i);
 const again = wb.shoot({ projectile: "steel-bb", velocity: 180, tissue: "gelatin", length: 0.3 });
 assert.ok(again.result.penetration_depth_m > 0.05 && again.result.penetration_depth_m < 0.12);
+// Layered scenario files run through wbsim_scenario_from_json, as on the page.
+const head = wb.shootScenario(readFileSync(new URL("../examples/scenarios/head_phantom.json", import.meta.url), "utf8"),
+                              { mcRuns: 20 });
+assert.equal(head.result.layers.length, 5);
+assert.equal(head.result.exited, true);
+assert.deepEqual([...new Set(head.steps.map((s) => s.layer))], [0, 1, 2, 3, 4]);
+const torso = wb.shootScenario(readFileSync(new URL("../examples/scenarios/arm_then_torso.json", import.meta.url), "utf8"));
+assert.ok(torso.result.segments.length >= 2, "re-entry gives a second segment");
+assert.throws(() => wb.shootScenario('{"wbsim_scenario": 1}'), /target|projectile/i);
+
 console.log(`web demo OK: wbsim ${wb.version}, depth ${r.result.penetration_depth_m.toFixed(4)} m, ` +
             `MC p05-p95 ${r.mc.depth.p05.toFixed(3)}-${r.mc.depth.p95.toFixed(3)} m`);

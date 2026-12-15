@@ -12,6 +12,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Browser demo (`web/`): the C interface compiled to WebAssembly with Emscripten, a static page with an energy and
   temporary-cavity profile, result tiles, shot-to-shot scatter and a table view; `web/test.mjs` checks the
   WebAssembly results against the native ones. CI job `web demo (wasm)`; optional `pages` workflow (off by default).
+- Browser demo: layered targets. The page offers the layered example scenarios (head phantom, arm then chest wall
+  with an air gap, grazing skull ricochet, custom expanding bullet), draws layer boundaries and names on the charts and
+  reports ricochets; `shootScenario()` in `web/wbsim_api.mjs`.
 
 - `doc_facts_up_to_date` test (`tools/check_doc_facts.py`): the test, line, module and validation-check counts
   quoted in the README and `docs/APPLICATION.md` are compared with the repository.

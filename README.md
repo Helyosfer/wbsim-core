@@ -176,7 +176,8 @@ print(wbsim.Scenario.block("556-m193", "muscle", length=0.3).monte_carlo(runs=50
 ```
 
 In the browser: `web/` is a static demo page that runs the C interface compiled to WebAssembly (choose a projectile,
-velocity and tissue; see the energy and temporary-cavity profile and the shot-to-shot scatter). Build it with
+velocity and tissue, or a layered example target such as the head phantom; see the energy and temporary-cavity
+profile with layer boundaries and the shot-to-shot scatter). Build it with
 `web/build.sh` (Emscripten; see [docs/BINDINGS.md](docs/BINDINGS.md#webassembly)); CI builds and tests it on every
 pull request.
 

@@ -98,7 +98,8 @@ python3 -m http.server -d build-web 8000      # then open http://localhost:8000
 ```
 
 `web/wbsim_api.mjs` wraps the C functions for JavaScript (`loadWbsim()` → `shoot({projectile, velocity, tissue,
-length, every, mcRuns, seed})` returning the result JSON, the path profile and an optional Monte Carlo summary). It
+length, every, mcRuns, seed})` and `shootScenario(jsonText, {every, mcRuns, seed})`, both returning the result JSON,
+the path profile and an optional Monte Carlo summary). It
 works in browsers and in Node; `web/test.mjs` checks it against the native results (9 mm FMJ in 1 m of gelatin:
 0.5125 m) in CI. The browser has no threads here, so Monte Carlo runs on one thread (same numbers, by design).
 

@@ -23,6 +23,7 @@ a { color: var(--s1); }
 .controls select, .controls input[type=range] { font: inherit; color: var(--ink); background: var(--raised);
   border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; min-width: 180px; }
 .controls input[type=range] { padding: 0; accent-color: var(--s1); min-width: 220px; height: 34px; }
+.controls :disabled { opacity: 0.45; }
 .controls output { color: var(--ink); font-variant-numeric: tabular-nums; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 20px 0; }
 .tile { background: var(--raised); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; }
@@ -39,6 +40,9 @@ figcaption .unit { font-weight: 400; color: var(--ink2); margin-left: 6px; font-
 .chart .axis { stroke: var(--axis); stroke-width: 1; }
 .chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .cross { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .band { fill: var(--ink); fill-opacity: 0.04; }
+.chart .boundary { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart .band-label { fill: var(--ink2); font-size: 11px; }
 .chart .dot { stroke: var(--surface); stroke-width: 2; }
 .tooltip { position: absolute; pointer-events: none; background: var(--raised); color: var(--ink);
   border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; line-height: 1.4;
@@ -49,5 +53,6 @@ summary { cursor: pointer; color: var(--ink2); }
 table { border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--grid); }
 th { color: var(--ink2); font-weight: 500; }
+th:last-child, td:last-child { text-align: left; }
 footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 12px; color: var(--ink2);
   font-size: 0.85rem; max-width: 75ch; }
