@@ -200,6 +200,8 @@ wbsim-core/
 - **[docs/MODEL.md](docs/MODEL.md)**: the physics model: equations, parameters, calibration, validation, limitations
 - **[docs/REFERENCES.md](docs/REFERENCES.md)**: bibliography and the source keys used in code comments
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
+- **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**: building, tests, sanitizers, static analysis
+- **[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)**: the 12-phase plan towards 1.0
 - **[CHANGELOG.md](CHANGELOG.md)**: release history
 
 ## Scope and ethics

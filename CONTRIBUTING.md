@@ -19,7 +19,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 - C++17, standard library only, header-only. Keep `include/wbsim/BallisticCore.h` free of dependencies.
-- Code must build warning-free with `-Wall -Wextra -Wpedantic` (GCC/Clang) and `/W4` (MSVC); CI checks Linux, macOS and Windows.
+- Code must build warning-free with the strict warning set (`-DWBSIM_STRICT_WARNINGS=ON`, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)); CI checks Linux, macOS and Windows with warnings as errors, plus sanitizers, clang-tidy, cppcheck and clang-format.
 - Units are SI throughout (m, kg, s, J, Pa).
 
 ## Good first contributions
