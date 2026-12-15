@@ -26,4 +26,21 @@ if(Python3_FOUND)
                      $<TARGET_FILE:wbsim_validate> ${CMAKE_CURRENT_SOURCE_DIR}/validate_output.txt)
 endif()
 
+# 4) The single-header distribution behaves exactly like the modules (same golden output).
+add_executable(wbsim_validate_single validate.cpp)
+target_include_directories(wbsim_validate_single PRIVATE ${PROJECT_SOURCE_DIR}/single_include)
+target_compile_definitions(wbsim_validate_single PRIVATE WBSIM_SINGLE_HEADER)
+target_compile_features(wbsim_validate_single PRIVATE cxx_std_17)
+wbsim_warnings(wbsim_validate_single)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(wbsim_validate_single PRIVATE -Wno-nonnull)
+endif()
+if(Python3_FOUND)
+    add_test(NAME single_header
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_output.py
+                     $<TARGET_FILE:wbsim_validate_single> ${CMAKE_CURRENT_SOURCE_DIR}/validate_output.txt)
+    add_test(NAME amalgamation_up_to_date
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/amalgamate.py --check)
+endif()
+
 add_subdirectory(header)

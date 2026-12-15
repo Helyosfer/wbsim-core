@@ -7,7 +7,7 @@ or **ESTIMATE** (no source). No new number enters the model without one of these
 
 Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 
-## Phase 1: Quality gates
+## Phase 1: Quality gates ☑ (#1)
 1. Strict warnings (`-Wall -Wextra -Wpedantic -Wshadow -Wconversion` / `/W4`) as a CMake option, CI builds with `-Werror`
 2. AddressSanitizer + UndefinedBehaviorSanitizer CI job
 3. `.clang-format` matching the existing style; format-check CI job (no mass reformat of physics code)
@@ -19,17 +19,17 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. CI concurrency + caching; workflow badge set in README
 10. `docs/DEVELOPMENT.md`: how to build, test, sanitize, format
 
-## Phase 2: Modular headers
-1. `wbsim/math.h` (Vec3, constants, unit helpers)
+## Phase 2: Modular headers ◐
+1. `wbsim/vec3.h` (Vec3, constants, angle helpers; not `math.h`, which would shadow the C header)
 2. `wbsim/tissue.h` (TissueParams, tissue presets, tags)
-3. `wbsim/projectile.h` (ProjectileParams, expansion, fragmentation, presets)
-4. `wbsim/penetration.h` (Core, StepRecord, Result, Options)
+3. `wbsim/projectile.h` + `wbsim/presets.h` (ProjectileParams, expansion, fragmentation; presets)
+4. `wbsim/constants.h` + `wbsim/penetration.h` (Constants; Core, StepRecord, Result, Options)
 5. `wbsim/damage.h` (AssessDamage, OrganDamage)
-6. `wbsim/head.h` (ClassifyHead, Intracranial)
+6. `wbsim/head.h` (ClassifyHead) and `wbsim/intracranial.h` (Intracranial)
 7. `wbsim/bleeding.h`
-8. `wbsim/forensics/casing.h`, `wbsim/forensics/range_of_fire.h`, `wbsim/forensics/shotgun.h`
-9. `BallisticCore.h` stays as umbrella header; byte-identical reference output
-10. Include-graph doc and per-module ownership in `docs/ARCHITECTURE.md`
+8. `wbsim/forensics/casing.h`, `range_of_fire.h`, `shotgun.h`, `fall.h`
+9. `BallisticCore.h` stays as umbrella header; byte-identical validator output (determinism test)
+10. Single-header amalgamation (moved forward from Phase 12) and `docs/ARCHITECTURE.md`
 
 ## Phase 3: Unit tests
 1. Tiny dependency-free test harness (`tests/harness.h`), CTest integration
@@ -147,6 +147,6 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 5. Conan recipe draft
 6. CHANGELOG for 0.2.0
 7. Release workflow (tag → GitHub release with source archive)
-8. Single-header amalgamation script + CI check it is up to date
+8. ~~Single-header amalgamation~~ (done in Phase 2); release archive contains `single_include/`
 9. Security and support policy review
 10. v0.2.0 release notes draft (user publishes)
