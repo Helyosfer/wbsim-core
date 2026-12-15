@@ -43,3 +43,14 @@ WBSIM_BUILD_TESTS = "OFF"
 WBSIM_BUILD_EXAMPLES = "OFF"
 WBSIM_BUILD_BENCH = "OFF"
 WBSIM_BUILD_C_API = "ON"
+
+# Wheels (.github/workflows/wheels.yml). The package loads its library with ctypes and is tagged py3-none-<platform>,
+# so one build per platform serves every Python 3 version.
+[tool.cibuildwheel]
+build = "cp312-*"
+skip = "*-musllinux_*"
+test-command = "python {project}/python/tests/test_wbsim.py"
+
+[tool.cibuildwheel.macos]
+archs = ["universal2"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }

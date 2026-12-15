@@ -125,8 +125,8 @@ what is merged. The rules that keep this safe are written into the repository:
 
 Support from a program would go towards:
 
-1. **Publishing the Python package** (wheels for every platform on PyPI), so the model can be used in teaching
-   notebooks without a compiler.
+1. **Publishing the Python package on PyPI** (the wheels for Linux, macOS and Windows are already built and tested in
+   CI), so the model can be used in teaching notebooks without a compiler.
 2. **A browser demo** (WebAssembly) for classrooms, with no installation.
 3. **Validation work:** turning more ESTIMATE constants into CALIBRATED or VALIDATION ones as data is found, and an
    automatically generated validation report for each release.
@@ -147,7 +147,7 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term: the 0.2.0 release, Python wheels on PyPI, submitting the vcpkg and Conan recipes, and more validation
+Near term: the 0.2.0 release, the Python wheels (built in CI) on PyPI, submitting the vcpkg and Conan recipes, and more validation
 data. Later: a WebAssembly browser demo and a
 standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
 

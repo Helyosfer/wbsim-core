@@ -10,6 +10,11 @@ with `ctypes`: no compiled extension module, no runtime dependencies.
 pip install .            # from a checkout: builds wbsim_c with CMake and installs the package
 ```
 
+Prebuilt wheels (no compiler needed) for Linux x86_64/aarch64 (manylinux_2_28), macOS 11+ (universal2) and Windows
+AMD64 are built and tested by the `wheels` workflow and attached to each GitHub release; `pip install` the file for
+your platform. They are tagged `py3-none-<platform>` because the library is loaded with ctypes, so one wheel works
+with every Python 3 version. `wbsim.__version__` gives the library version.
+
 ```python
 import wbsim
 

@@ -21,6 +21,7 @@ def test_presets():
     t = wbsim.tissues()
     assert "gelatin" in t and "skull_vault" in t and len(t) == 24
     assert wbsim.version().count(".") == 2
+    assert wbsim.__version__ == wbsim.version()
 
 
 def test_block_matches_known_calibration():

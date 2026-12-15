@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Optional, Union
 
 __all__ = [
     "ABI_VERSION",
+    "__version__",
     "WbsimError",
     "version",
     "projectiles",
@@ -183,6 +184,10 @@ def _take_string(fn: Any, handle: Any, what: str) -> str:
 def version() -> str:
     """Version of the loaded library, e.g. '0.2.0'."""
     return _lib.wbsim_version().decode()
+
+
+__version__ = version()
+"""Version of the loaded wbsim_c library (same as :func:`version`)."""
 
 
 def projectiles() -> Dict[str, str]:
