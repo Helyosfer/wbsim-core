@@ -20,18 +20,12 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 | `intracranial.h` | `Intracranial`: closed-skull pressure, indirect/explosive fracture probability, radial and concentric fractures | `penetration.h` |
 | `input_check.h` | `CheckProjectile`, `CheckTissue`, `CheckOptions`, `CheckConstants` (errors and warnings, no exceptions), `PenetrateChecked` | `penetration.h` |
 | `presets.h` | projectile presets (`SteelBB`, `Fmj9`, `Jhp9`, `Lrn38`, `M193`, …), `Grain`, `Inch` | `projectile.h` |
-| `montecarlo.h` | `mc::RunMonteCarlo` (shot-to-shot scatter, percentiles), `mc::Sensitivity` (elasticities of outputs to constants) | `penetration.h` |
+| `montecarlo.h` | `mc::RunMonteCarlo` (shot-to-shot scatter, percentiles, optional threads), `mc::SimulateShot`, `mc::Sensitivity` (elasticities of outputs to constants) | `penetration.h` |
 | `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
 | `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
 | `forensics/casing.h` | cartridge-case ejection (`casing::Eject`, zones, deterministic `casing::Rng`) | `vec3.h` |
-| `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `montecarlo.h` | `mc::RunMonteCarlo` (shot-to-shot scatter, percentiles), `mc::Sensitivity` (elasticities of outputs to constants) | `penetration.h` |
-| `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
-| `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
-| `forensics/casing.h` |
-| `forensics/shotgun.h` | pellet-pattern diameter tables, distance estimate, placement (`shotgun::…`) | `montecarlo.h` | `mc::RunMonteCarlo` (shot-to-shot scatter, percentiles), `mc::Sensitivity` (elasticities of outputs to constants) | `penetration.h` |
-| `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
-| `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
-| `forensics/casing.h` |
+| `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `forensics/casing.h` |
+| `forensics/shotgun.h` | pellet-pattern diameter tables, distance estimate, placement (`shotgun::…`) | `forensics/casing.h`, `vec3.h` |
 | `forensics/fall.h` | body fall trajectory (Cross 2006) | — |
 
 The `io/` headers are not part of the umbrella header or the single-header distribution: include them explicitly.
@@ -53,10 +47,14 @@ graph TD
   bleeding[bleeding.h] --> damage & head
   intracranial[intracranial.h] --> penetration
   presets[presets.h] --> projectile
+  inputcheck[input_check.h] --> penetration
+  mc[montecarlo.h] --> penetration
   casing[forensics/casing.h] --> vec3
   rof[forensics/range_of_fire.h] --> casing
   shotgun[forensics/shotgun.h] --> casing
   fall[forensics/fall.h]
+  json[io/json.h]
+  scenario[io/scenario.h] --> json & inputcheck & presets
 ```
 
 ## Data flow of one shot

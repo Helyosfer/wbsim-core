@@ -18,10 +18,11 @@
 namespace {
 
 void Usage() {
-    std::printf("usage: wbsim-mc --scenario FILE.json [--runs N] [--seed S] [--shots]\n");
+    std::printf("usage: wbsim-mc --scenario FILE.json [--runs N] [--seed S] [--threads T] [--shots]\n");
     std::printf("       wbsim-mc --scenario FILE.json --sensitivity [--step FRACTION]\n\n");
     std::printf("Monte Carlo scatter (default 300 runs, seed 1) or one-at-a-time sensitivity (default step 0.1)\n");
     std::printf("of a scenario (docs/SCENARIOS.md). Output is JSON; see docs/UNCERTAINTY.md.\n");
+    std::printf("--threads runs shots in parallel; the output is identical for every thread count.\n");
 }
 
 wb::json::Value StatsJson(const wb::mc::Stats& s, double scale = 1.0) {
@@ -42,7 +43,7 @@ wb::json::Value StatsJson(const wb::mc::Stats& s, double scale = 1.0) {
 
 int main(int argc, char** argv) {
     std::string file;
-    int runs = 300;
+    int runs = 300, threads = 1;
     double seed = 1, step = 0.1;
     bool sensitivity = false, shots = false;
     for (int i = 1; i < argc; ++i) {
@@ -78,6 +79,13 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "error: --seed must be a non-negative integer\n");
                 return 2;
             }
+        } else if (a == "--threads") {
+            const double t = number(next());
+            if (t < 1 || t > 256 || t != static_cast<double>(static_cast<int>(t))) {
+                std::fprintf(stderr, "error: --threads must be an integer in [1, 256]\n");
+                return 2;
+            }
+            threads = static_cast<int>(t);
         } else if (a == "--step") {
             step = number(next());
             if (!(step > 0.0 && step < 0.5)) {
@@ -142,7 +150,7 @@ int main(int argc, char** argv) {
         out.Set("sensitivity", arr);
     } else {
         const wb::mc::Summary s = wb::mc::RunMonteCarlo(core, sc.projectile, sampler, {0, 0, 0}, dir, sc.options, runs,
-                                                        static_cast<uint64_t>(seed));
+                                                        static_cast<uint64_t>(seed), wb::mc::Spread{}, threads);
         out.Set("runs", runs);
         out.Set("seed", seed);
         out.Set("entry_yaw_deg_range", "1-3 (Fackler 1987)");

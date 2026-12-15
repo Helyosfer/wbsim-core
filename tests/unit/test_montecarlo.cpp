@@ -114,3 +114,28 @@ WB_TEST(montecarlo, sensitivity_matches_the_model_structure) {
         if (r.factor == "cdSide" || r.factor == "kLift") WB_CHECK_NEAR(r.elasticity[0], 0.0, 0.0);
     }
 }
+
+WB_TEST(montecarlo, thread_count_does_not_change_the_result) {
+    const Core core;
+    const mc::Summary one =
+        mc::RunMonteCarlo(core, Fmj9(), kGel, {0, 0, 0}, {1, 0, 0}, Options{}, 37, 11, mc::Spread{}, 1);
+    const mc::Summary four =
+        mc::RunMonteCarlo(core, Fmj9(), kGel, {0, 0, 0}, {1, 0, 0}, Options{}, 37, 11, mc::Spread{}, 4);
+    const mc::Summary many =
+        mc::RunMonteCarlo(core, Fmj9(), kGel, {0, 0, 0}, {1, 0, 0}, Options{}, 37, 11, mc::Spread{}, 64);
+    WB_CHECK(one.shots.size() == 37 && four.shots.size() == 37 && many.shots.size() == 37);
+    bool same = true;
+    for (size_t i = 0; i < one.shots.size(); ++i) {
+        same = same && one.shots[i].depth == four.shots[i].depth && one.shots[i].psi0 == four.shots[i].psi0 &&
+               one.shots[i].maxCavD == four.shots[i].maxCavD && one.shots[i].depth == many.shots[i].depth;
+    }
+    WB_CHECK(same);
+    WB_CHECK(one.depth.p50 == four.depth.p50 && one.maxCavD.p95 == many.maxCavD.p95);
+}
+
+WB_TEST(montecarlo, a_single_shot_can_be_reproduced_alone) {
+    const Core core;
+    const mc::Summary s = mc::RunMonteCarlo(core, Fmj9(), kGel, {0, 0, 0}, {1, 0, 0}, Options{}, 25, 5);
+    const mc::Shot x = mc::SimulateShot(core, Fmj9(), kGel, {0, 0, 0}, {1, 0, 0}, Options{}, 5, 17);
+    WB_CHECK(x.depth == s.shots[17].depth && x.psi0 == s.shots[17].psi0 && x.azimuth == s.shots[17].azimuth);
+}

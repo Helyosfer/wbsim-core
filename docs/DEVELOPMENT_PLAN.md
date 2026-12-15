@@ -91,14 +91,14 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Tests
 10. Docs: `docs/UNCERTAINTY.md`
 
-## Phase 8: Performance
+## Phase 8: Performance ☑
 1. Micro-benchmark executable (no deps) with stable timer
 2. Baseline numbers recorded in `docs/PERFORMANCE.md`
 3. Hot-path review (allocation in step loop, reserve)
-4. Optional adaptive step size with error bound (off by default, reference unchanged)
+4. ~~Optional adaptive step size~~ (measured and deferred, see `docs/PERFORMANCE.md`)
 5. Benchmark CI job (report only, not gating)
-6. Batch API for many shots
-7. Compare fixed vs adaptive accuracy
+6. Batch API for many shots (`mc::RunMonteCarlo` threads, `mc::SimulateShot`)
+7. ~~Compare fixed vs adaptive accuracy~~ (deferred with step 4; step-size convergence is in `docs/VALIDATION.md`)
 8. Memory footprint of Result (optional trajectory decimation)
 9. Tests for decimation
 10. Docs update

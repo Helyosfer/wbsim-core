@@ -5,6 +5,7 @@ project(wbsim_core VERSION 0.1.0 LANGUAGES CXX
 option(WBSIM_BUILD_TESTS "Build the validation suite" ${PROJECT_IS_TOP_LEVEL})
 option(WBSIM_BUILD_EXAMPLES "Build examples and the wbsim-shot tool" ${PROJECT_IS_TOP_LEVEL})
 option(WBSIM_BUILD_CALIBRATION "Build the calibration fitting tools" OFF)
+option(WBSIM_BUILD_BENCH "Build the wbsim-bench micro-benchmark" ${PROJECT_IS_TOP_LEVEL})
 
 include(GNUInstallDirs)
 
@@ -15,6 +16,10 @@ target_include_directories(wbsim_core INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_compile_features(wbsim_core INTERFACE cxx_std_17)
+# montecarlo.h can run shots on std::thread (RunMonteCarlo's threads argument).
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+target_link_libraries(wbsim_core INTERFACE Threads::Threads)
 
 option(WBSIM_STRICT_WARNINGS "Enable the extended warning set used in CI" OFF)
 option(WBSIM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
@@ -52,6 +57,9 @@ endif()
 if(WBSIM_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
+if(WBSIM_BUILD_BENCH)
+    add_subdirectory(bench)
+endif()
 if(WBSIM_BUILD_CALIBRATION)
     add_subdirectory(tools/calibration)
 endif()
@@ -62,7 +70,7 @@ install(TARGETS wbsim_core EXPORT wbsim_coreTargets)
 install(EXPORT wbsim_coreTargets NAMESPACE wbsim:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/wbsim_core)
 include(CMakePackageConfigHelpers)
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfig.cmake
-     "include(\"\${CMAKE_CURRENT_LIST_DIR}/wbsim_coreTargets.cmake\")\n")
+     "include(CMakeFindDependencyMacro)\nset(THREADS_PREFER_PTHREAD_FLAG ON)\nfind_dependency(Threads)\ninclude(\"\${CMAKE_CURRENT_LIST_DIR}/wbsim_coreTargets.cmake\")\n")
 write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfigVersion.cmake
     COMPATIBILITY SameMinorVersion ARCH_INDEPENDENT)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfig.cmake

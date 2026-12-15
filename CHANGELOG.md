@@ -27,7 +27,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - `docs/APPLICATION.md`: project summary for open-source support programs; README updated for the new tools and quality gates.
 
+- Performance (`docs/PERFORMANCE.md`): `wbsim-bench` micro-benchmark and a report-only CI job; the yaw growth factor is cached per tissue and step traces are reserved up front (bit-identical results; recording every step is 30 % faster); `mc::RunMonteCarlo` takes a thread count (identical results for any count, checked with ThreadSanitizer) and `wbsim-mc --threads`; `mc::SimulateShot` reproduces any single shot of a run. The CMake target now links `Threads::Threads`.
+
 ### Fixed
+- `docs/ARCHITECTURE.md` module table had duplicated, merged rows; rebuilt from the actual includes.
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.
 - `wbsim-shot` accepted malformed numbers (`--length 12abc` was read as 12, `--velocity abc` as 0); it now rejects them, validates all inputs before running, and exits with code 2 and a message naming the field.
 - The integrator could take one step beyond `Options::maxLen` when the limit is a whole number of steps (floating-point accumulation of the path). Validator, example and calibration outputs are unchanged.

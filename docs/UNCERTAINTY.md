@@ -24,7 +24,7 @@ order, a run with more shots extends a run with fewer, and any single shot can b
 identical on every platform.
 
 ```sh
-wbsim-mc --scenario examples/scenarios/gelatin_long_block.json --runs 500 --seed 1
+wbsim-mc --scenario examples/scenarios/gelatin_long_block.json --runs 500 --seed 1   # add --threads 8 to run in parallel
 ```
 
 9 mm FMJ into 1 m of 10 % gelatin, 500 shots:
@@ -78,7 +78,8 @@ guide to which measurements would most improve the model, not a confidence inter
 
 ```cpp
 #include <wbsim/montecarlo.h>
-wb::mc::Summary s = wb::mc::RunMonteCarlo(core, projectile, sampler, entry, dir, options, /*n=*/500, /*seed=*/1);
+wb::mc::Summary s = wb::mc::RunMonteCarlo(core, projectile, sampler, entry, dir, options, /*n=*/500, /*seed=*/1,
+                                          wb::mc::Spread{}, /*threads=*/4);  // same result for any thread count
 // s.depth.p05 / p50 / p95, s.energyDeposited, s.maxCavD, s.maxYaw, s.theta, s.exitedFraction, s.shots[i]
 auto rows = wb::mc::Sensitivity(core, projectile, sampler, entry, dir, options, /*step=*/0.1);
 // rows[k].factor, .label, .elasticity[output] for outputs depth, energy_deposited, max_cavity_diameter, residual_velocity

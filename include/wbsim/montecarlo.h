@@ -11,9 +11,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "penetration.h"
@@ -89,37 +91,64 @@ struct Rng {
     double U() { return static_cast<double>(Next() >> 11) * (1.0 / 9007199254740992.0); }  // [0, 1)
 };
 
+/** One Monte Carlo shot: shot i of a run with the given seed. RunMonteCarlo calls this for i = 0..n-1; calling it
+ *  alone reproduces any single shot of a run. */
+inline Shot SimulateShot(const Core& core, const ProjectileParams& p, const TissueSampler& sample, const Vec3& entry,
+                         const Vec3& dir, const Options& base, uint64_t seed, int i, const Spread& spread = {}) {
+    Rng seeder(seed ^ (0xA0761D6478BD642Full * (static_cast<uint64_t>(i) + 1)));
+    auto rng = std::make_shared<Rng>(seeder.Next());
+    ProjectileParams q = p;
+    Options o = base;
+    q.psi0 = Rad(spread.psi0MinDeg + (spread.psi0MaxDeg - spread.psi0MinDeg) * rng->U());
+    if (spread.randomAzimuth) o.yawAzimuth = 2.0 * kPi * rng->U();
+    if (spread.randomFragRoll) o.fragRoll = rng->U();
+    if (spread.boneRandomness) o.rng = [rng]() { return rng->U(); };
+    const Result r = core.Penetrate(q, sample, entry, dir, o);
+    Shot s;
+    s.psi0 = q.psi0;
+    s.azimuth = o.yawAzimuth;
+    s.depth = r.depth;
+    s.vEnd = r.vEnd;
+    s.energyDeposited = r.E0 - r.Eend;
+    s.maxCavD = r.maxCavD;
+    s.sMaxCav = r.sMaxCav;
+    s.maxYaw = r.maxYaw;
+    s.theta = r.theta;
+    s.exited = r.exited;
+    s.fragmented = r.fragmented;
+    return s;
+}
+
 /** n shots with drawn entry yaw, azimuth, fragmentation and bone randomness. Shot i uses its own generator seeded
  *  from (seed, i), so results do not depend on evaluation order and any single shot can be reproduced alone.
- *  The sampler must be safe to call repeatedly (it is called from this thread only). */
+ *  threads > 1 runs shots on that many std::threads; the result is identical for every thread count. The sampler
+ *  must then be safe to call concurrently (samplers that only read shared data, like io::LayerSampler, are). */
 inline Summary RunMonteCarlo(const Core& core, const ProjectileParams& p, const TissueSampler& sample, const Vec3& entry,
-                             const Vec3& dir, const Options& base, int n, uint64_t seed, const Spread& spread = {}) {
+                             const Vec3& dir, const Options& base, int n, uint64_t seed, const Spread& spread = {},
+                             int threads = 1) {
     Summary out;
     if (n <= 0) return out;
-    out.shots.reserve(static_cast<size_t>(n));
-    for (int i = 0; i < n; ++i) {
-        Rng seeder(seed ^ (0xA0761D6478BD642Full * (static_cast<uint64_t>(i) + 1)));
-        auto rng = std::make_shared<Rng>(seeder.Next());
-        ProjectileParams q = p;
-        Options o = base;
-        q.psi0 = Rad(spread.psi0MinDeg + (spread.psi0MaxDeg - spread.psi0MinDeg) * rng->U());
-        if (spread.randomAzimuth) o.yawAzimuth = 2.0 * kPi * rng->U();
-        if (spread.randomFragRoll) o.fragRoll = rng->U();
-        if (spread.boneRandomness) o.rng = [rng]() { return rng->U(); };
-        const Result r = core.Penetrate(q, sample, entry, dir, o);
-        Shot s;
-        s.psi0 = q.psi0;
-        s.azimuth = o.yawAzimuth;
-        s.depth = r.depth;
-        s.vEnd = r.vEnd;
-        s.energyDeposited = r.E0 - r.Eend;
-        s.maxCavD = r.maxCavD;
-        s.sMaxCav = r.sMaxCav;
-        s.maxYaw = r.maxYaw;
-        s.theta = r.theta;
-        s.exited = r.exited;
-        s.fragmented = r.fragmented;
-        out.shots.push_back(s);
+    out.shots.resize(static_cast<size_t>(n));
+    threads = std::max(1, std::min(threads, n));
+    if (threads == 1) {
+        for (int i = 0; i < n; ++i) out.shots[static_cast<size_t>(i)] = SimulateShot(core, p, sample, entry, dir, base, seed, i, spread);
+    } else {
+        std::vector<std::thread> pool;
+        pool.reserve(static_cast<size_t>(threads));
+        std::vector<std::exception_ptr> errors(static_cast<size_t>(threads));
+        for (int t = 0; t < threads; ++t) {
+            pool.emplace_back([&, t]() {
+                try {
+                    for (int i = t; i < n; i += threads)
+                        out.shots[static_cast<size_t>(i)] = SimulateShot(core, p, sample, entry, dir, base, seed, i, spread);
+                } catch (...) {
+                    errors[static_cast<size_t>(t)] = std::current_exception();
+                }
+            });
+        }
+        for (std::thread& th : pool) th.join();
+        for (const std::exception_ptr& e : errors)
+            if (e) std::rethrow_exception(e);
     }
     std::vector<double> depth, vEnd, e, cav, yaw, theta;
     for (const Shot& s : out.shots) {
