@@ -18,6 +18,7 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 | `head.h` | `ClassifyHead`: trajectory classes and published outcome rates | `penetration.h` |
 | `bleeding.h` | `FindBleedingSources`, `SimulateBleeding`, `TbiDominant` | `damage.h`, `head.h` |
 | `intracranial.h` | `Intracranial`: closed-skull pressure, indirect/explosive fracture probability, radial and concentric fractures | `penetration.h` |
+| `input_check.h` | `CheckProjectile`, `CheckTissue`, `CheckOptions`, `CheckConstants` (errors and warnings, no exceptions), `PenetrateChecked` | `penetration.h` |
 | `presets.h` | projectile presets (`SteelBB`, `Fmj9`, `Jhp9`, `Lrn38`, `M193`, …), `Grain`, `Inch` | `projectile.h` |
 | `forensics/casing.h` | cartridge-case ejection (`casing::Eject`, zones, deterministic `casing::Rng`) | `vec3.h` |
 | `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `forensics/casing.h` |

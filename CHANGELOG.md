@@ -17,7 +17,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - Physical invariant tests (`tests/unit/test_invariants.cpp`): energy balance for every preset and tissue, step-size convergence, monotonicity, rotation/translation invariance, mirror symmetry, seeded reproducibility, randomized robustness sweep, extreme inputs, chained targets. `docs/VALIDATION.md` documents them with a convergence table.
 
+- Input validation without exceptions (`wbsim/input_check.h`): `CheckProjectile`, `CheckTissue`, `CheckOptions`, `CheckConstants` return errors (inputs the model cannot integrate) and warnings (valid, but outside the validated range); `PenetrateChecked` integrates only when there are no errors. Tested rule by rule and with a 3000-case fuzz sweep.
+- `docs/PARAMETERS.md`: every parameter with type, default, confidence label and notes, generated from the headers by `tools/gen_parameters.py` (CTest fails if it is stale). Comments now state units and labels for every field.
+
 ### Fixed
+- `wbsim-shot` accepted malformed numbers (`--length 12abc` was read as 12, `--velocity abc` as 0); it now rejects them, validates all inputs before running, and exits with code 2 and a message naming the field.
 - The integrator could take one step beyond `Options::maxLen` when the limit is a whole number of steps (floating-point accumulation of the path). Validator, example and calibration outputs are unchanged.
 
 ### Changed

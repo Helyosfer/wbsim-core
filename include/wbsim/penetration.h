@@ -100,7 +100,7 @@ struct Options {
     int recordEvery = 0;         // one StepRecord every N steps (0 = do not record)
     double yawAzimuth = 0.0;     // azimuth φ of the yaw plane (rad), [0,2π) in MC
     double fragRoll = -1.0;      // [0,1) random number; if <0, deterministic (p ≥ 0.5)
-    int maxTissueId = 64;
+    int maxTissueId = 64;        // size of the per-tissue arrays in Result; tissues with id outside [0, maxTissueId) are not booked
     std::function<double()> rng; // [0,1) generator; if empty, bone yaw kick is 0 and the bevel ratio is the geometric mean
     // Re-entry: when the projectile exits into air, tissue is searched for along the same line up to this distance (m); if found,
     // penetration continues from there (e.g. arm → torso). 0: previous behaviour, stop at first exit into air. A search limit, not a physical constant.

@@ -13,11 +13,11 @@ namespace wb {
 enum class ETear : uint8_t { None, Tube, Stellate, Radial };  // Thoma 2023 tear patterns
 
 struct TissueParams {
-    const char* name = "gelatin";
+    const char* name = "gelatin"; // display name (lowercase ASCII, unique among presets)
     double rho = 1040.0;        // kg/m³
     double sigma = 2.66e6;      // Pa  strength term. Gelatin: CALIBRATED (Jussila 2004 BB)
     bool elastic = true;        // elastic/inelastic distinction per Hollerman 1990 / Fackler 1987
-    ETear tear = ETear::None;
+    ETear tear = ETear::None;   // tear pattern of the wound channel (Thoma 2023), descriptive only
     int id = 0;                 // organ id used by the caller/host application
     // Surface/plate behaviour
     double entryEnergyDensity = 0.0; // J/m², energy paid once on entering the region (skin threshold; fracture initiation in bone)

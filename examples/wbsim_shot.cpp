@@ -53,7 +53,8 @@ void Usage() {
 
 int main(int argc, char** argv) {
     std::string projectile = "9mm-fmj", tissue = "gelatin";
-    double velocity = -1, length = 1.0;
+    double velocity = 0.0, length = 1.0;
+    bool haveVelocity = false;
     bool json = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -64,14 +65,24 @@ int main(int argc, char** argv) {
             }
             return argv[++i];
         };
+        // Numbers must parse completely ("12abc" and "" are rejected, not read as 12 or 0).
+        auto number = [&](const char* text) {
+            char* end = nullptr;
+            const double v = std::strtod(text, &end);
+            if (end == text || *end != '\0') {
+                std::fprintf(stderr, "error: %s: not a number: '%s'\n", a.c_str(), text);
+                std::exit(2);
+            }
+            return v;
+        };
         if (a == "--projectile")
             projectile = next();
         else if (a == "--velocity")
-            velocity = std::atof(next());
+            velocity = number(next()), haveVelocity = true;
         else if (a == "--tissue")
             tissue = next();
         else if (a == "--length")
-            length = std::atof(next());
+            length = number(next());
         else if (a == "--json")
             json = true;
         else if (a == "--help" || a == "-h") {
@@ -95,16 +106,19 @@ int main(int argc, char** argv) {
         Usage();
         return 2;
     }
-    if (length <= 0) {
-        std::fprintf(stderr, "--length must be > 0\n");
-        return 2;
-    }
-
     wb::ProjectileParams b = P->make();
-    if (velocity > 0) b.v = velocity;
+    if (haveVelocity) b.v = velocity;  // out-of-range values are reported by CheckProjectile below
     const wb::TissueParams t = T->make();
     const wb::Core core;
-    const wb::Result r = core.PenetrateHomogeneous(b, t, length);
+    wb::Options o;
+    o.maxLen = length;
+
+    // Validate everything before integrating: errors exit with code 2, warnings are printed and the run continues.
+    const wb::CheckedResult run =
+        wb::PenetrateChecked(core, b, [&t](const wb::Vec3&) { return wb::Sample{&t, {}}; }, {0, 0, 0}, {1, 0, 0}, o);
+    for (const wb::Issue& i : run.issues) std::fprintf(stderr, "%s\n", wb::Format(i).c_str());
+    if (!run.ok) return 2;
+    const wb::Result& r = run.result;
 
     if (json) {
         std::printf("{\n");

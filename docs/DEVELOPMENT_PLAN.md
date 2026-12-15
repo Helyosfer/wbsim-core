@@ -43,7 +43,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Shotgun table interpolation and inverse tests
 10. Coverage job (gcovr summary in the CI job summary; fails below 90 % lines)
 
-## Phase 4: Physical invariants (property tests) ◐
+## Phase 4: Physical invariants (property tests) ☑ (#4)
 1. Energy conservation: E0 = E_end + Σ deposited (all presets)
 2. Chained targets equal single target (already in validate; generalize)
 3. Step-size convergence: depth changes < 0.5 % when dx halves
@@ -55,7 +55,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. Invariant report table in `docs/VALIDATION.md`
 10. CI job runs invariants in Release and Debug
 
-## Phase 5: Input validation and errors
+## Phase 5: Input validation and errors ◐
 1. `Validate(const TissueParams&)` returning a list of issues
 2. `Validate(const ProjectileParams&)`
 3. Options/Constants validation

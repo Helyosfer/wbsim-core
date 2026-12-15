@@ -32,7 +32,7 @@ struct Constants {
     // Closed skull (see Intracranial)
     double icpWallPerJ = 0.60e3;   // Pa/J, CALIBRATED: Dittmann 1989 (as cited by Karger 1995), pressure beneath the skull, two points within 6%
     double icpNearA = 76.2;        // Pa·N^-b, CALIBRATED: Watkins 1988 central pressure ~ power law in peak dE/dx
-    double icpNearB = 1.323;
+    double icpNearB = 1.323;       // exponent b of the same power law, CALIBRATED (Watkins 1988)
     double pIndirect50 = 120e3;    // Pa, ESTIMATE: 50% threshold for indirect (orbital roof etc.) fracture
     double pExplosive50 = 250e3;   // Pa, ESTIMATE: 50% threshold for "explosive" comminuted fracture. Placed between handgun (≤ ~190 kPa in head phantom) and
                                    //   rifle (≥ ~330 kPa; 2022 synthetic head: 10/10 hydraulic burst)

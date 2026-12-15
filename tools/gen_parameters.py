@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Generate docs/PARAMETERS.md from the parameter structs in include/wbsim/.
+
+Every field of the listed structs becomes a table row: name, type, default, and the comment next to it in the
+header (unit, confidence label, source). The header is the single source of truth; CTest runs this script with
+--check so that the document can never drift from the code.
+
+usage: gen_parameters.py [--check]
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+INC = ROOT / "include" / "wbsim"
+DST = ROOT / "docs" / "PARAMETERS.md"
+
+# (header, struct, title, intro)
+STRUCTS = [
+    ("projectile.h", "ProjectileParams", "Projectile (`wb::ProjectileParams`)", "Per-shot projectile description. Presets are in `presets.h`."),
+    ("projectile.h", "Expansion", "Expansion (`wb::Expansion`)", "Used when `ProjectileParams::hasExp` is true."),
+    ("projectile.h", "Fragmentation", "Fragmentation (`wb::Fragmentation`)", "Used when `frag.enabled` is true."),
+    ("tissue.h", "TissueParams", "Tissue (`wb::TissueParams`)", "Defaults describe 10 % ordnance gelatin at 4 °C. Presets are in `tissue.h`."),
+    ("penetration.h", "Options", "Integration options (`wb::Options`)", "Numerical settings of one `Core::Penetrate` call; none of them is a physical constant."),
+    ("constants.h", "Constants", "Calibration constants (`wb::Constants`, member `Core::K`)", "Model constants shared by all shots. Changing one requires re-running the validation suite."),
+    ("bleeding.h", "BleedingConstants", "Bleeding constants (`wb::BleedingConstants`)", "Physiology constants of the blood-loss model."),
+    ("bleeding.h", "BleedingScenario", "Bleeding scenario (`wb::BleedingScenario`)", "Per-run settings of `SimulateBleeding`."),
+]
+
+LABELS = ("CALIBRATED", "VALIDATION", "SOURCE", "ESTIMATE")
+DECL = re.compile(r"^\s*(?P<type>(?:const\s+)?[A-Za-z_][\w:<>]*\s*\*?)\s+(?P<rest>[^;(){}]*;)(?P<more>.*)$")
+
+
+def struct_body(text, name):
+    m = re.search(r"\bstruct\s+" + re.escape(name) + r"\s*\{", text)
+    if not m:
+        sys.exit(f"struct {name} not found")
+    depth, i = 1, m.end()
+    while depth:
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        i += 1
+    return text[m.end(): i - 1]
+
+
+def split_decls(stmt):
+    """'double a = 1, b = 2' -> [('a','1'), ('b','2')]; handles braces in defaults."""
+    out, depth, cur = [], 0, ""
+    for ch in stmt:
+        if ch in "{(":
+            depth += 1
+        elif ch in "})":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    out.append(cur)
+    res = []
+    for d in out:
+        d = d.strip()
+        if "=" in d:
+            n, v = d.split("=", 1)
+            res.append((n.strip(), v.strip()))
+        else:
+            res.append((d, ""))
+    return res
+
+
+def parse(body):
+    """Rows [type, name, default, comment]. A trailing comment belongs to its field; an indented comment-only line
+    right after a field continues that comment; a comment block at field indentation before a field describes the
+    next field (short single lines such as "// Bone" are section titles and are skipped)."""
+    rows, pending, last_was_field = [], [], False
+    for raw in body.splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if not stripped:
+            pending, last_was_field = [], False
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if stripped.startswith("//"):
+            text = stripped.lstrip("/").strip()
+            if last_was_field and indent > 4:
+                rows[-1][3] = (rows[-1][3] + " " + text).strip()
+            else:
+                pending.append(text)
+                last_was_field = False
+            continue
+        code, _, comment = line.partition("//")
+        comment = comment.strip()
+        lead = " ".join(pending)
+        if len(lead) < 40:
+            lead = ""
+        pending = []
+        added = False
+        for st in [x.strip() for x in code.split(";") if x.strip()]:
+            if "(" in st and "=" not in st.split("(")[0]:
+                continue  # member function
+            m = re.match(r"^((?:const\s+)?[A-Za-z_][\w:<>]*\s*\*?)\s+(.+)$", st)
+            if not m:
+                continue
+            typ = re.sub(r"\s+", " ", m.group(1)).strip()
+            if typ.split()[0] in ("return", "using", "static", "struct", "enum"):
+                continue
+            for name, default in split_decls(m.group(2)):
+                rows.append([typ, name, default, (lead + " " + comment).strip() if lead else comment])
+                added = True
+        last_was_field = added
+    return rows
+
+
+def label_of(comment):
+    found = [l for l in LABELS if l in comment]
+    return ", ".join(found) if found else "—"
+
+
+def esc(s):
+    return s.replace("|", "\\|")
+
+
+def build():
+    out = [
+        "# Parameters",
+        "",
+        "<!-- Generated by tools/gen_parameters.py from include/wbsim/*.h — do not edit by hand. -->",
+        "",
+        "Every input of the model, with its default and the comment that stands next to it in the header. Units are SI",
+        "(m, kg, s, J, Pa) unless the comment says otherwise. **Label** is the confidence label found in the comment:",
+        "CALIBRATED (fitted to data), VALIDATION (checked against independent data), SOURCE (taken from a publication) or",
+        "ESTIMATE (no source); `—` marks numerical settings and switches that need no label. Source keys such as `[K1]`",
+        "refer to [REFERENCES.md](REFERENCES.md); the reasoning is in [MODEL.md](MODEL.md). Check user-supplied values with",
+        "`wb::CheckProjectile`, `wb::CheckTissue`, `wb::CheckOptions` and `wb::CheckConstants` (`wbsim/input_check.h`).",
+        "",
+    ]
+    for header, struct, title, intro in STRUCTS:
+        rows = parse(struct_body((INC / header).read_text(encoding="utf-8"), struct))
+        out += [f"## {title}", "", f"{intro} Defined in `include/wbsim/{header}`.", "",
+                "| Field | Type | Default | Label | Notes |", "|---|---|---|---|---|"]
+        for typ, name, default, comment in rows:
+            out.append(f"| `{name}` | `{typ}` | {('`' + esc(default) + '`') if default else ''} | {label_of(comment)} | {esc(comment)} |")
+        out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def main():
+    text = build()
+    if "--check" in sys.argv[1:]:
+        cur = DST.read_text(encoding="utf-8") if DST.exists() else ""
+        if cur != text:
+            sys.exit("docs/PARAMETERS.md is out of date: run python3 tools/gen_parameters.py")
+        print("docs/PARAMETERS.md is up to date")
+        return
+    DST.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote docs/PARAMETERS.md ({text.count(chr(10))} lines)")
+
+
+if __name__ == "__main__":
+    main()
