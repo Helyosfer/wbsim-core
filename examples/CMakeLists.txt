@@ -7,6 +7,24 @@ foreach(ex gelatin_block head_phantom bleeding_timeline)
     endif()
 endforeach()
 
+add_executable(wbsim-plot wbsim_plot.cpp)
+target_link_libraries(wbsim-plot PRIVATE wbsim::core)
+wbsim_warnings(wbsim-plot)
+install(TARGETS wbsim-plot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(WBSIM_BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        # The figures in docs/figures are regenerated and compared (and checked to be well-formed SVG).
+        add_test(NAME figures_up_to_date
+                 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/check_figures.py
+                         $<TARGET_FILE:wbsim-plot> ${PROJECT_SOURCE_DIR}/docs/figures)
+    endif()
+    add_test(NAME wbsim_plot_csv COMMAND wbsim-plot --scenario ${PROJECT_SOURCE_DIR}/examples/scenarios/head_phantom.json
+             --csv ${CMAKE_CURRENT_BINARY_DIR}/head_phantom_steps.csv --out ${CMAKE_CURRENT_BINARY_DIR}/head_phantom.svg)
+    add_test(NAME wbsim_plot_rejects_bad_plot COMMAND wbsim-plot --scenario ${PROJECT_SOURCE_DIR}/examples/scenarios/gelatin_block.json --plot pie)
+    set_tests_properties(wbsim_plot_rejects_bad_plot PROPERTIES WILL_FAIL ON)
+endif()
+
 add_executable(wbsim-mc wbsim_mc.cpp)
 target_link_libraries(wbsim-mc PRIVATE wbsim::core)
 wbsim_warnings(wbsim-mc)

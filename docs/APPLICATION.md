@@ -65,8 +65,10 @@ grep -c 'WB_TEST(' tests/unit/*.cpp                                             
 |---|---|---|
 | Steel sphere, 180 m/s, 10 % gelatin: depth | 86 mm | 85 mm (Jussila 2004); 85 ± 5 mm (Fackler 1985) |
 | Steel sphere energy loss per metre (not fitted) | 98.2 J/m | 98.8 J/m (Maiden 2014) |
-| 9 mm FMJ peak temporary cavity diameter (not fitted) | 10.0 cm | 10.0 cm (Keys 2015) |
-| Sphere deflection, velocity independence (not fitted) | 6.45–6.55° | velocity-independent (Kerkhoff) |
+| 9 mm FMJ deflection at 300 and 420 m/s (not fitted; fitted at 360 m/s) | 6.46°, 6.53° | velocity-independent (Kerkhoff) |
+| 3 mm sphere, 459 m/s, path pressure in a brain model (not fitted) | 55 kPa | 65 kPa (Watkins) |
+| 6 mm steel sphere in pig muscle, energy deposited (not fitted) | 346 J | 400 J (Jussila 2005) |
+| 9 mm FMJ peak temporary cavity diameter (**calibrated**) | 10.0 cm | 10.0 cm (Keys 2015) |
 
 ## Engineering quality
 
@@ -105,7 +107,8 @@ only with all CI jobs green:
 | 7 Monte Carlo and sensitivity | #7 |
 | 8 Performance: benchmark, multithreaded Monte Carlo | #9 |
 | 9 C interface and Python bindings | #10 |
-| 10–12 Plots, tutorials, release engineering | planned |
+| 10 Generated SVG figures and CSV export | #11 |
+| 11–12 Tutorials, API docs, release engineering | planned |
 
 ## How AI coding tools are used
 
@@ -142,7 +145,7 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term (the remaining phases of the plan): dependency-free SVG plots of wound profiles and model-versus-data figures; tutorials and API documentation; CMake
+Near term (the remaining phases of the plan): tutorials and API documentation; CMake
 package, pkg-config, vcpkg and Conan recipes, and a release workflow. Later: a WebAssembly browser demo and a
 standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
 

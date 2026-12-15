@@ -22,6 +22,8 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 | `presets.h` | projectile presets (`SteelBB`, `Fmj9`, `Jhp9`, `Lrn38`, `M193`, …), `Grain`, `Inch` | `projectile.h` |
 | `montecarlo.h` | `mc::RunMonteCarlo` (shot-to-shot scatter, percentiles, optional threads), `mc::SimulateShot`, `mc::Sensitivity` (elasticities of outputs to constants) | `penetration.h` |
 | `io/json.h` | minimal JSON reader/writer (`json::Parse`, `json::Dump`, `json::Value`) | — |
+| `io/svg.h` | dependency-free SVG charts (`svg::Chart`, `svg::Series`, `svg::Render`) | — |
+| `io/csv.h` | step records as CSV (`StepsToCsv`) | `io/scenario.h` |
 | `io/scenario.h` | scenario files: `LoadScenario`, `RunScenario`, `ScenarioToJson`, `ResultToJson`, preset registry | `io/json.h`, `input_check.h`, `presets.h` |
 | `forensics/casing.h` | cartridge-case ejection (`casing::Eject`, zones, deterministic `casing::Rng`) | `vec3.h` |
 | `forensics/range_of_fire.h` | range-of-fire class and findings (`rof::Classify`, `rof::Evaluate`) | `forensics/casing.h` |

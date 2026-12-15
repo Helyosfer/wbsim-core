@@ -31,6 +31,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - C interface and Python bindings (`docs/BINDINGS.md`): `wbsim_c` shared library with a stable C ABI (`include/wbsim/c/wbsim_c.h`, opaque scenario handles, error codes instead of exceptions, `WBSIM_C_ABI_VERSION`); C99 example; `python/wbsim` ctypes package (`shoot`, `Scenario`, `run`, `summary`, `profile`, `monte_carlo`) with plain-assert tests; `pyproject.toml` (scikit-build-core) builds the library on `pip install .`; CI installs and tests the package on Linux, macOS and Windows.
 
+- Figures (`docs/FIGURES.md`): dependency-free SVG chart writer (`wbsim/io/svg.h`: lines, points with error bars, bands, mirrored wound profiles; light and dark themes), CSV export of step records (`wbsim/io/csv.h`), `wbsim-plot` tool, four generated documentation figures checked for being up to date (`figures_up_to_date`), CI job that attaches freshly generated figures to each run.
+
 ### Fixed
 - `docs/ARCHITECTURE.md` module table had duplicated, merged rows; rebuilt from the actual includes.
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.
