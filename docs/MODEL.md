@@ -205,7 +205,7 @@ the observation that bullets in tissue can turn through to 180°. Implementation
 
 - `ψ0`, entry yaw: default 2°; Fackler 1987 gives 1–3° (SOURCE, range). Because the depth at which yaw becomes large
   depends on `ln ψ0`, drawing ψ0 from 1–3° gives natural shot-to-shot scatter.
-- `Lg`, yaw length: per projectile. `INFINITY` means the projectile stays nose-forward (used for flat-nosed and
+- `Lg`, yaw length: per projectile. `kNoYaw` (infinity) means the projectile stays nose-forward (used for flat-nosed and
   expanding bullets and for spheres).
   - round-nose pistol bullets: 4.75 cm, CALIBRATED jointly with `cdSide` (two parameters, two data: .38 LRN 158 gr at
     304.5 m/s penetrates 52.5 cm (Ragsdale, via a secondary thesis source); 9 mm FMJ 124 gr deposits 233 J in the

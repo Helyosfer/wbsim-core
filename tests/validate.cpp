@@ -36,7 +36,7 @@ struct Phantom {
 };
 
 static ProjectileParams Lead9Rn() { // DiMaio experiment: 9 mm, 125 gr lead round nose, short range
-    ProjectileParams p; p.d = 9.02e-3; p.m = Grain(125); p.L = 15e-3; p.yawLen = INFINITY; p.psi0 = 0; return p;
+    ProjectileParams p; p.d = 9.02e-3; p.m = Grain(125); p.L = 15e-3; p.yawLen = kNoYaw; p.psi0 = 0; return p;
 }
 static ProjectileParams Lr22() { // .22 LR 40 gr lead RN (yaw length same as pistol RN, ESTIMATE)
     ProjectileParams p; p.d = 5.7e-3; p.m = Grain(40); p.L = 11e-3; p.v = 330; p.yawLen = kYawPistolRound; return p;
@@ -65,7 +65,7 @@ static void BoneTests(const Core& C) {
 
     std::printf("--- Skin ---\n");
     {
-        ProjectileParams p = Lrn38(); p.m = Grain(113); p.yawLen = INFINITY; p.psi0 = 0;
+        ProjectileParams p = Lrn38(); p.m = Grain(113); p.yawLen = kNoYaw; p.psi0 = 0;
         Phantom ph; ph.layers = {{&skin, 2e-3}, {&brain, 0.05}};
         p.v = 62; const bool pass62 = C.Penetrate(p, ph, {0,0,0}, {1,0,0}).depth > 2.5e-3;
         p.v = 54; const bool pass54 = C.Penetrate(p, ph, {0,0,0}, {1,0,0}).depth > 2.5e-3;
@@ -75,7 +75,7 @@ static void BoneTests(const Core& C) {
     std::printf("--- Bone plate: validation ---\n");
     {
         // A rifle bullet loses little speed in the femur: Kneubuehl 1994 (as cited by Jussila 2005), ~30 m/s at 800 m/s.
-        ProjectileParams p; p.d = 7.82e-3; p.m = 9.5e-3; p.L = 28e-3; p.v = 800; p.yawLen = INFINITY; p.psi0 = 0;
+        ProjectileParams p; p.d = 7.82e-3; p.m = 9.5e-3; p.L = 28e-3; p.v = 800; p.yawLen = kNoYaw; p.psi0 = 0;
         TissueParams marrow = Gelatin10(); marrow.id = 9;
         Phantom ph; ph.layers = {{&skull, 6e-3}, {&marrow, 15e-3}, {&skull, 6e-3}};
         const Result r = C.Penetrate(p, ph, {0,0,0}, {1,0,0});
@@ -88,7 +88,7 @@ static void BoneTests(const Core& C) {
         struct Case { const char* n; ProjectileParams p; } cases[] = {{".22 LR", Lr22()}, {"9 mm FMJ", Fmj9()}, {".38 LRN", Lrn38()}};
         for (const auto& cs : cases) {
             uint64_t st = 12345;
-            auto rnd = [&st]() { st ^= st << 13; st ^= st >> 7; st ^= st << 17; return (st >> 11) * (1.0 / 9007199254740992.0); };
+            auto rnd = [&st]() { st ^= st << 13; st ^= st >> 7; st ^= st << 17; return static_cast<double>(st >> 11) * (1.0 / 9007199254740992.0); };
             std::vector<double> ratios; int perf2 = 0, larger = 0, doubled = 0; const int N = 300;
             for (int i = 0; i < N; ++i) {
                 ProjectileParams p = cs.p; p.psi0 = Rad(1.0 + 2.0 * rnd());
@@ -109,9 +109,9 @@ static void BoneTests(const Core& C) {
             std::snprintf(n, sizeof n, "%s head: exit/entry area ratio median", cs.n);
             Check(n, med, 1.14, 5.76, "x", "VALIDATION (Quatrehomme 1998 range)");
             std::snprintf(n, sizeof n, "%s head: share with exit > entry", cs.n);
-            Check(n, 100.0 * larger / ratios.size(), 80.0, 100.0, "%", "VALIDATION (16/17 = 94%)");
+            Check(n, 100.0 * larger / static_cast<double>(ratios.size()), 80.0, 100.0, "%", "VALIDATION (16/17 = 94%)");
             std::snprintf(n, sizeof n, "%s head: share with ratio > 2", cs.n);
-            Info(n, 100.0 * doubled / ratios.size(), "%", "Quatrehomme: 8/17 = 47%");
+            Info(n, 100.0 * doubled / static_cast<double>(ratios.size()), "%", "Quatrehomme: 8/17 = 47%");
         }
     }
     {
