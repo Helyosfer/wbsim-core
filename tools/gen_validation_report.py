@@ -144,7 +144,7 @@ def build(output: str) -> str:
 def main() -> int:
     exe = sys.argv[1]
     check = "--check" in sys.argv[2:]
-    output = subprocess.run([exe], check=False, capture_output=True, text=True).stdout
+    output = subprocess.run([exe], check=False, capture_output=True, text=True, encoding="utf-8").stdout
     text = build(output)
     if check:
         current = DST.read_text(encoding="utf-8").replace("\r\n", "\n") if DST.exists() else ""
