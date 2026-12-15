@@ -14,16 +14,17 @@ measurements on every commit.
 
 **~50 words.** wbsim-core is a header-only C++17 wound ballistics physics core: penetration, yaw, temporary and
 permanent cavities, bone perforation, closed-skull pressure and bleeding. Every constant carries a confidence label
-and a citation, and 90 checks compare the model with published gelatin, bone and clinical data. MIT licensed;
-built for education, research and simulation.
+and, where one exists, its source, and the test suite compares the model with published gelatin, bone and clinical data (37 independent
+checks, 24 calibrations). MIT licensed; built for education, research and simulation.
 
 **~150 words.** Wound ballistics knowledge is spread over decades of gelatin tests, animal studies and clinical
 series, and almost none of it exists as code that people can run, inspect and challenge. wbsim-core turns that
 literature into a small, testable model. It computes penetration depth, yaw and deflection, cavities, skin and bone
 perforation, intracranial pressure, devitalized tissue and blood-loss timelines, and runs anywhere a C++17 compiler
-does, with no dependencies. Each of its constants is labelled CALIBRATED, VALIDATION, SOURCE or ESTIMATE and cites
-its source in the code; a validation suite of 90 checks compares the outputs with published measurements, and a
-determinism test makes results byte-identical on Linux, macOS and Windows. Scenarios are plain JSON; Monte Carlo and
+does, with no dependencies; it can also be used from C and Python. Each of its constants is labelled CALIBRATED, VALIDATION, SOURCE or ESTIMATE and cites
+its source in the code; a validation suite compares the outputs with published measurements (37 independent checks
+and 24 calibrations, with the remaining disagreements listed openly), and a
+determinism test checks that results are identical on Linux, macOS and Windows. Scenarios are plain JSON; Monte Carlo and
 sensitivity tools show how uncertain each result is. The project deliberately makes no individual survival
 predictions and is not a weapon-optimization tool.
 
@@ -46,7 +47,7 @@ predictions and is not a weapon-optimization tool.
 | Physics | Poncelet-type penetration with yaw growth, lift-driven deflection, hollow-point expansion, logistic fragmentation, temporary and permanent cavities, skin and bone thresholds, ricochet, bone defects and bevelling, closed-skull pressure and fractures, devitalized tissue, AAST organ grades, bleeding sources and ATLS blood-loss classes, re-entry between targets |
 | Forensic helpers | Cartridge-case ejection, range-of-fire classes, shotgun pattern size, body fall |
 | Data | 24 tissue presets, 8 projectile presets, every constant labelled and cited ([PARAMETERS.md](PARAMETERS.md), generated from the code) |
-| Validation | 90 calibration and validation checks against published measurements ([MODEL.md](MODEL.md), [VALIDATION.md](VALIDATION.md)) |
+| Validation | 90 pass/fail checks: 37 against independent published data, 24 against calibration data, 18 consistency checks, 11 reproduced definitions, plus 4 documented open issues where the model disagrees with data ([VALIDATION_REPORT.md](VALIDATION_REPORT.md), generated on every build) |
 | Uncertainty | Monte Carlo scatter with reproducible seeds, one-at-a-time sensitivity ([UNCERTAINTY.md](UNCERTAINTY.md)) |
 | Interfaces | C++ API with a pluggable `TissueSampler`; stable C interface; Python package (`pip install .`); `wbsim-shot` and `wbsim-mc` CLIs with JSON output; JSON scenario files with a JSON Schema |
 | Licence | MIT |
@@ -108,7 +109,8 @@ only with all CI jobs green:
 | 8 Performance: benchmark, multithreaded Monte Carlo | #9 |
 | 9 C interface and Python bindings | #10 |
 | 10 Generated SVG figures and CSV export | #11 |
-| 11–12 Tutorials, API docs, release engineering | planned |
+| 11 Tutorials, FAQ, generated validation report, API reference | #12 |
+| 12 Release engineering | planned |
 
 ## How AI coding tools are used
 
@@ -145,7 +147,7 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term (the remaining phases of the plan): tutorials and API documentation; CMake
+Near term (the remaining phase of the plan): CMake
 package, pkg-config, vcpkg and Conan recipes, and a release workflow. Later: a WebAssembly browser demo and a
 standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
 

@@ -33,6 +33,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - Figures (`docs/FIGURES.md`): dependency-free SVG chart writer (`wbsim/io/svg.h`: lines, points with error bars, bands, mirrored wound profiles; light and dark themes), CSV export of step records (`wbsim/io/csv.h`), `wbsim-plot` tool, four generated documentation figures checked for being up to date (`figures_up_to_date`), CI job that attaches freshly generated figures to each run.
 
+- Documentation: three tutorials (`docs/tutorials/`), `docs/FAQ.md`, a validation report generated from the validator (`docs/VALIDATION_REPORT.md`, checked by `validation_report_up_to_date`; 37 validations, 24 calibrations, 18 consistency checks, 11 reproduced definitions, 4 open issues listed), Doxygen configuration with an API main page (`docs/API.md`) and a CI job that builds it with warnings as errors.
+
 ### Fixed
 - `docs/ARCHITECTURE.md` module table had duplicated, merged rows; rebuilt from the actual includes.
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.

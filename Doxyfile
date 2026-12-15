@@ -1,0 +1,27 @@
+# API reference: doxygen Doxyfile  ->  build/doxygen/html/index.html
+# CI builds it with warnings as errors (job "docs"). Undocumented symbols are listed but do not warn:
+# every public struct and function has a comment in the headers, and the physics is documented in docs/MODEL.md.
+PROJECT_NAME           = "wbsim-core"
+PROJECT_BRIEF          = "Engine-independent wound ballistics physics core"
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = include/wbsim docs/API.md
+FILE_PATTERNS          = *.h *.md
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = docs/API.md
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HTML_COLORSTYLE        = AUTO_LIGHT
+SOURCE_BROWSER         = YES
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+PREDEFINED             = WBSIM_C_API=
+HAVE_DOT               = NO

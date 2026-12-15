@@ -39,7 +39,7 @@ Films and games almost always get wound ballistics wrong: bullets throw people a
 wbsim-core puts that literature into a small, testable model:
 
 - **Transparent.** About 3,300 lines of headers in small modules (penetration, damage, bleeding, skull, forensics, I/O). Every constant states its value, unit, label and source in the code itself, and [docs/PARAMETERS.md](docs/PARAMETERS.md) is generated from those comments.
-- **Checked against data.** `ctest` runs 90 calibration and validation checks: gelatin depth and energy loss, skin and skull perforation thresholds, intracranial pressure, devitalized muscle mass, bleeding consistency and more. A regression guard stops calibrated outputs from drifting silently.
+- **Checked against data.** `ctest` runs 90 pass/fail checks ([report](docs/VALIDATION_REPORT.md)): 37 against independent published data, 24 against the data the model was calibrated to, 18 consistency checks and 11 reproduced definitions. They cover gelatin depth and energy loss, skin and skull perforation thresholds, intracranial pressure, devitalized muscle mass, bleeding consistency and more. A regression guard stops calibrated outputs from drifting silently.
 - **Honest about what it doesn't know.** Unknowns are labelled ESTIMATE, open conflicts with the literature are documented, and visual conveniences are kept separate from physics. Monte Carlo and sensitivity tools ([docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)) show which constants actually matter.
 - **Engineered like infrastructure.** Byte-identical results on Linux, macOS and Windows; strict warnings as errors on GCC, Clang and MSVC; AddressSanitizer and UBSan; clang-tidy and cppcheck; line coverage gated at 90 %; 74 unit and property tests on top of the validation suite.
 - **Embeddable.** No engine and no allocator assumptions. You supply a `TissueSampler`: any function from a 3D position to a tissue (slabs, meshes, voxel atlases, signed-distance fields). The same header already runs inside an Unreal Engine 5 game and in the standalone test suite.
@@ -241,6 +241,7 @@ ctest --test-dir build --output-on-failure
 | `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
 | `c_api_example`, `python_bindings`, `python_example` | The C interface (compiled as C99) and the Python package |
 | `figures_up_to_date`, `wbsim_plot_*` | Documentation figures are regenerated, well-formed and unchanged |
+| `validation_report_up_to_date` | [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) matches the validator's output |
 
 CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
@@ -264,6 +265,15 @@ wbsim-core/
 
 ## Documentation
 
+Start here:
+
+- **[Tutorial 1: a bullet in a gelatin block](docs/tutorials/01-gelatin-block.md)**: one shot, the path profile, what the labels mean
+- **[Tutorial 2: a layered target with bone](docs/tutorials/02-layered-target-with-bone.md)**: scenario files, bone events, closed skull, Monte Carlo
+- **[Tutorial 3: from injury to a bleeding timeline](docs/tutorials/03-bleeding-timeline.md)**: devitalized tissue, bleeding sources, tourniquet
+- **[docs/FAQ.md](docs/FAQ.md)**: scope, accuracy, limitations, how to contribute data
+
+Reference:
+
 - **[docs/MODEL.md](docs/MODEL.md)**: the physics model: equations, parameters, calibration, validation, limitations
 - **[docs/REFERENCES.md](docs/REFERENCES.md)**: bibliography and the source keys used in code comments
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
@@ -273,7 +283,9 @@ wbsim-core/
 - **[docs/BINDINGS.md](docs/BINDINGS.md)**: C interface and Python bindings
 - **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**: benchmark, baseline timings, memory
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
+- **[docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md)**: every validation check with its target, label and result, and the open issues (generated)
 - **[docs/VALIDATION.md](docs/VALIDATION.md)**: verification: invariants, step-size convergence, determinism
+- **[docs/API.md](docs/API.md)**: entry points of the API; `doxygen Doxyfile` builds the full reference
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
 - **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**: building, tests, sanitizers, static analysis
 - **[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)**: the 12-phase plan towards 1.0
@@ -289,7 +301,7 @@ wbsim-core/
 
 ## Roadmap
 
-Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures. Next: tutorials, and packaging (vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures, tutorials, a generated validation report and an API reference. Next: release packaging (CMake package, pkg-config, vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 
