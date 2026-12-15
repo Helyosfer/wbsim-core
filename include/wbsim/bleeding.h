@@ -29,7 +29,7 @@ struct BleedingConstants {
                                       //   gives 4.82 L for a 70 kg / 1.75 m male: model within 1.6%. For women and overweight persons the model is 11–21% high.
     double classII  = 0.15;           // fraction of blood volume lost, class thresholds. SOURCE [K1] Table 3-1, p. 49:
     double classIII = 0.30;           //   I < 15%, II 15–30%, III 31–40%, IV > 40% (table data from Mutschler 2013).
-    double classIV  = 0.40;
+    double classIV  = 0.40;           //   (class IV threshold, same source)
     double shockFraction = 0.30;      // model "shock sign" = onset of class III. SOURCE [K1] p. 50: class III is the smallest loss that consistently
                                       //   lowers systolic pressure. Kragh 2009 defines shock by a weak/absent radial
                                       //   pulse; mapping that definition to class III is an ESTIMATE.
@@ -77,7 +77,7 @@ struct BleedingSource {
 };
 
 struct BleedingScenario {
-    double bodyMassKg = 70.0;
+    double bodyMassKg = 70.0;     // kg, sets blood volume (bloodVolumePerKg)
     double tourniquetTime = -1.0; // s; < 0 means no tourniquet. Stops limb sources only.
     double horizon = 24.0 * 3600.0; // s
     double sampleEvery = 30.0;    // s, curve sampling interval
