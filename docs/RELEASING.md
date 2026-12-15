@@ -9,7 +9,8 @@ Releases are cut by the maintainer. Automation prepares a draft; a person publis
 3. Write the release notes in `docs/releases/vX.Y.Z.md`.
 4. Tag and push: `git tag -a vX.Y.Z -m "wbsim-core X.Y.Z" && git push origin vX.Y.Z`.
 5. The `release` workflow checks that the tag matches `version.h`, builds and tests with warnings as errors, and
-   creates a **draft** release with the source archives, the single header `wbsim-X.Y.Z.h` and `SHA256SUMS`.
+   creates a **draft** release with the source archives, the single header `wbsim-X.Y.Z.h`, the Python wheels and
+   sdist (built and tested by the `wheels` workflow) and `SHA256SUMS`.
 6. Review the draft on GitHub and publish it.
 
 Optional, after the tag exists:
@@ -19,5 +20,7 @@ Optional, after the tag exists:
   submit the port to microsoft/vcpkg.
 - **Conan**: `conan create packaging/conan --version X.Y.Z` builds and tests the recipe from the checkout (verified for
   0.2.0). For conan-center-index, change `export_sources` to download the release archive.
-- **PyPI**: `pip wheel .` builds a wheel for the current platform; publishing wheels for all platforms needs a
-  cibuildwheel workflow (not set up yet).
+- **PyPI**: the draft release carries `wbsim-X.Y.Z-py3-none-*.whl` (manylinux x86_64 and aarch64, macOS universal2,
+  Windows AMD64) and `wbsim-X.Y.Z.tar.gz`. Download them into an empty folder and upload with
+  `python -m twine upload *.whl wbsim-X.Y.Z.tar.gz` (the project name `wbsim` must be free or yours on PyPI; check
+  first). The `wheels` workflow can also be run by hand (workflow_dispatch) to get the files without a tag.

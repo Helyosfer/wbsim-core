@@ -150,3 +150,16 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 8. ~~Single-header amalgamation~~ (done in Phase 2); release archive contains `single_include/`
 9. Security and support policy review
 10. v0.2.0 release notes draft (`docs/releases/v0.2.0.md`; the maintainer tags and publishes)
+
+## Phase 13: Distribution (after 0.2.0 preparation)
+1. Counts quoted in README and APPLICATION.md checked by a test (`doc_facts_up_to_date`) ☑ (#14)
+2. Python wheels with cibuildwheel: manylinux x86_64/aarch64, macOS universal2, Windows AMD64, sdist ☑
+3. Wheels tested in their build containers and attached to the draft release ☑
+4. `wbsim.__version__` ☑
+5. WebAssembly build of the C interface (Emscripten)
+6. Browser demo page: one projectile, one tissue, depth/energy/cavity plot, no server
+7. CI job building the WebAssembly demo
+8. Publishing the demo (GitHub Pages; enabled by the maintainer)
+9. PyPI upload (maintainer, after the 0.2.0 tag)
+10. Docs: distribution channels in README
+

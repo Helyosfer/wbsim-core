@@ -2,7 +2,8 @@ name: release
 
 # Runs only when a maintainer pushes a version tag (vX.Y.Z). It checks that the tag matches
 # include/wbsim/version.h, runs the tests, and creates a DRAFT GitHub release with the source archive, the single
-# header and the release notes from docs/releases/vX.Y.Z.md. The maintainer reviews and publishes the draft.
+# header, the Python wheels and sdist (wheels.yml) and the release notes from docs/releases/vX.Y.Z.md. The maintainer
+# reviews and publishes the draft, and uploads the Python files to PyPI (docs/RELEASING.md).
 on:
   push:
     tags: [ 'v*.*.*' ]
@@ -11,7 +12,11 @@ permissions:
   contents: write
 
 jobs:
+  wheels:
+    uses: ./.github/workflows/wheels.yml
+
   release:
+    needs: wheels
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,6 +33,10 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_STRICT_WARNINGS=ON -DWBSIM_WARNINGS_AS_ERRORS=ON
           cmake --build build --parallel
           ctest --test-dir build --output-on-failure
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
       - name: Assets
         run: |
           name="wbsim-core-${GITHUB_REF_NAME#v}"
