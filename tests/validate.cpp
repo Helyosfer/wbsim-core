@@ -1,7 +1,11 @@
 // Calibration and validation checks. If any constant changes, these should turn red.
 // Build (MSVC):  cl /std:c++17 /O2 /EHsc /utf-8 /I include validate.cpp
 // Build (g++/clang): g++ -std=c++17 -O2 -I include validate.cpp -o validate
+#ifdef WBSIM_SINGLE_HEADER
+#include "wbsim/wbsim.h"  // single_include/ distribution (tools/amalgamate.py)
+#else
 #include "wbsim/BallisticCore.h"
+#endif
 #include <algorithm>
 #include <cstdio>
 
