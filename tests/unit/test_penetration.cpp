@@ -138,3 +138,22 @@ WB_TEST(penetration, out_of_range_tissue_id_is_ignored_safely) {
     WB_CHECK(r.depth > 0.2);
     WB_CHECK_NEAR(SumEnergy(r), 0.0, 0.0);
 }
+
+WB_TEST(penetration, ricochet_from_the_surface_happens_once) {
+    // Regression: a shot starting on the surface of a bone plate at a grazing angle used to ricochet on the
+    // same spot up to the 3-ricochet guard and then "perforate" with the reduced velocity.
+    const Core core;
+    const TissueParams skull = SkullVault(1), brain = Brain(4);
+    auto plate = [&](const Vec3& p) -> Sample {
+        if (p.x < 0 || p.x > 0.126) return {};
+        return p.x < 0.006 ? Sample{&skull, {-1, 0, 0}} : Sample{&brain, {}};
+    };
+    ProjectileParams p = Lrn38();
+    p.v = 150;
+    const Vec3 dir{std::cos(Rad(75)), std::sin(Rad(75)), 0};
+    const Result r = core.Penetrate(p, plate, {0, 0, 0}, dir);
+    WB_CHECK(r.boneEvents.size() == 1);
+    WB_CHECK(!r.boneEvents.empty() && r.boneEvents[0].kind == EBoneEvent::Ricochet);
+    WB_CHECK_REL(r.vEnd, 150.0 * std::sin(Rad(75)), 1e-9);  // the normal velocity component is lost
+    WB_CHECK(r.exited && r.endDir.x < 0);                   // it leaves the plate
+}
