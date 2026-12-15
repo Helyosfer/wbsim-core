@@ -4,7 +4,7 @@ import { loadWbsim } from "./wbsim_api.mjs";
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
-const W = 900, H = 222, M = { l: 52, r: 16, t: 10, b: 42 };
+const W = 900, H = 234, M = { l: 52, r: 16, t: 22, b: 42 };
 
 const fmt = (v, d = 1) => v.toLocaleString("en", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -25,8 +25,27 @@ function el(name, attrs = {}, parent) {
     return e;
 }
 
-/** Draws one chart and returns {x, y, layer} for the shared hover layer. */
-function drawChart(host, steps, xMax, { value, mirror, color, label }) {
+/** Layer bands along the path from the profile: [{from, to, name}] in cm. */
+function layerBands(steps, layers) {
+    const name = (i) => {
+        const l = layers.find((k) => k.index === i);
+        return l ? String(l.tissue).replaceAll("_", " ") : i < 0 ? "air" : `layer ${i}`;
+    };
+    const bands = [];
+    for (let i = 0; i < steps.length; ++i) {
+        const s = steps[i];
+        const at = i === 0 ? 0 : ((steps[i - 1].path + s.path) / 2) * 100;
+        if (!bands.length || bands[bands.length - 1].layer !== s.layer) {
+            if (bands.length) bands[bands.length - 1].to = at;
+            bands.push({ layer: s.layer, from: at, to: at, name: name(s.layer) });
+        }
+    }
+    if (bands.length) bands[bands.length - 1].to = steps[steps.length - 1].path * 100;
+    return bands;
+}
+
+/** Draws one chart and returns the handles for the shared hover layer. */
+function drawChart(host, steps, xMax, { value, mirror, color, label, bands = [], bandLabels = false }) {
     host.textContent = "";
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
     host.appendChild(svg);
@@ -37,6 +56,15 @@ function drawChart(host, steps, xMax, { value, mirror, color, label }) {
     const x = (v) => M.l + (v / xs.max) * (W - M.l - M.r);
     const y = (v) => H - M.b - ((v - yLo) / (yHi - yLo)) * (H - M.t - M.b);
 
+    if (bands.length > 1) {
+        bands.forEach((b, i) => {
+            if (i % 2) el("rect", { class: "band", x: x(b.from), y: M.t, width: Math.max(0, x(b.to) - x(b.from)), height: H - M.t - M.b }, svg);
+            if (i > 0) el("line", { class: "boundary", x1: x(b.from), x2: x(b.from), y1: M.t, y2: H - M.b }, svg);
+            if (bandLabels && x(b.to) - x(b.from) > 48) {
+                el("text", { class: "band-label", x: (x(b.from) + x(b.to)) / 2, y: M.t - 7, "text-anchor": "middle" }, svg).textContent = b.name;
+            }
+        });
+    }
     for (const t of ys.ticks) {
         if (t < yLo - 1e-9 || t > yHi + 1e-9) continue;
         el("line", { class: t === 0 ? "axis" : "grid", x1: M.l, x2: W - M.r, y1: y(t), y2: y(t) }, svg);
@@ -45,7 +73,7 @@ function drawChart(host, steps, xMax, { value, mirror, color, label }) {
     for (const t of xs.ticks) {
         el("text", { x: x(t), y: H - M.b + 18, "text-anchor": "middle" }, svg).textContent = fmt(t, 0);
     }
-    el("text", { x: W - M.r, y: H - 2, "text-anchor": "end" }, svg).textContent = "depth along the path (cm)";
+    el("text", { x: W - M.r, y: H - 2, "text-anchor": "end" }, svg).textContent = "path length in tissue (cm)";
     if (!mirror) el("line", { class: "axis", x1: M.l, x2: W - M.r, y1: y(0), y2: y(0) }, svg);
 
     const pts = steps.map((s) => [x(s.path * 100), y(value(s))]);
@@ -110,28 +138,51 @@ async function main() {
     const presetVelocity = (name) =>
         wb.shoot({ projectile: name, velocity: 0, tissue: "gelatin", length: 0.01, every: 1000 }).result.impact_velocity_m_s;
 
-    function run() {
+    const scenarios = {};
+    async function scenarioText(name) {
+        if (!(name in scenarios)) {
+            const res = await fetch(`scenarios/${name}.json`);
+            if (!res.ok) throw new Error(`could not load scenarios/${name}.json (${res.status})`);
+            scenarios[name] = await res.text();
+        }
+        return scenarios[name];
+    }
+
+    async function run() {
+        const target = $("target").value, block = target === "block";
+        for (const id of ["projectile", "velocity", "tissue", "length"]) $(id).disabled = !block;
         const opts = {
             projectile: $("projectile").value, velocity: +$("velocity").value, tissue: $("tissue").value,
             length: +$("length").value, every: 4, mcRuns: 200, seed: 1,
         };
-        $("velocity-out").textContent = `${opts.velocity} m/s`;
+        $("velocity-out").textContent = block ? `${opts.velocity} m/s` : "";
         $("tooltip").hidden = true;
-        const desc = wb.projectiles.find((p) => p.name === opts.projectile).description;
-        $("projectile-desc").textContent = `Preset: ${desc}.`;
-        let r;
+        let r, where;
         try {
-            r = wb.shoot(opts);
+            if (block) {
+                const desc = wb.projectiles.find((p) => p.name === opts.projectile).description;
+                $("projectile-desc").textContent = `Preset: ${desc}.`;
+                r = wb.shoot(opts);
+                where = `the ${fmt(opts.length * 100, 0)} cm block`;
+            } else {
+                const text = await scenarioText(target);
+                $("projectile-desc").textContent = `${JSON.parse(text).description} (examples/scenarios/${target}.json)`;
+                r = wb.shootScenario(text, opts);
+                where = "the target";
+            }
         } catch (e) {
             $("projectile-desc").textContent = e.message;
             return;
         }
+        if (target !== $("target").value) return; // a newer selection is already running
         last = r;
         const res = r.result;
         $("t-depth").textContent = `${fmt(res.penetration_depth_m * 100)} cm`;
-        $("t-depth-s").textContent = res.exited
-            ? `exits the ${fmt(opts.length * 100, 0)} cm block at ${fmt(res.residual_velocity_m_s, 0)} m/s`
-            : `stops inside the ${fmt(opts.length * 100, 0)} cm block`;
+        const ricochet = (res.bone_events || []).find((e) => e.kind === "ricochet");
+        $("t-depth-s").textContent = ricochet
+            ? `ricochets off the ${String(res.layers[ricochet.layer]?.tissue ?? "surface").replaceAll("_", " ")} ` +
+              `at ${fmt(ricochet.incidence_deg, 0)}° incidence, leaving at ${fmt(ricochet.velocity_after_m_s, 0)} m/s`
+            : res.exited ? `exits ${where} at ${fmt(res.residual_velocity_m_s, 0)} m/s` : `stops inside ${where}`;
         $("t-energy").textContent = `${fmt(res.energy_deposited_j, 0)} J`;
         $("t-energy-s").textContent = `${fmt((100 * res.energy_deposited_j) / res.impact_energy_j, 0)} % of ${fmt(res.impact_energy_j, 0)} J at impact`;
         $("t-cavity").textContent = `${fmt(res.max_temporary_cavity_diameter_m * 100)} cm`;
@@ -140,16 +191,19 @@ async function main() {
 
         const steps = r.steps.length ? r.steps : [{ path: 0, velocity: res.impact_velocity_m_s, yaw: 0, force: 0, cavityRadius: 0 }];
         const xMax = Math.max(1, steps[steps.length - 1].path * 100);
+        const bands = layerBands(steps, res.layers || []);
+        const bandAt = (s) => bands.find((b) => s.path * 100 <= b.to + 1e-9) || bands[bands.length - 1];
         const charts = [
-            drawChart($("chart-energy"), steps, xMax, { value: (s) => s.force / 100, color: css("--s1"), label: "Energy deposited per centimetre along the path" }),
-            drawChart($("chart-cavity"), steps, xMax, { value: (s) => s.cavityRadius * 100, mirror: true, color: css("--s3"), label: "Temporary cavity radius along the path" }),
+            drawChart($("chart-energy"), steps, xMax, { value: (s) => s.force / 100, color: css("--s1"), label: "Energy deposited per centimetre along the path", bands, bandLabels: true }),
+            drawChart($("chart-cavity"), steps, xMax, { value: (s) => s.cavityRadius * 100, mirror: true, color: css("--s3"), label: "Temporary cavity radius along the path", bands }),
         ];
         const tip = $("tooltip"), box = document.querySelector(".charts");
         for (const c of charts) {
             c.hit.addEventListener("pointermove", (ev) => {
                 const s = nearest(steps, c.toPath(ev.clientX));
                 charts.forEach((k) => k.show(s));
-                tip.innerHTML = `<b>${fmt(s.path * 100)} cm</b> into the block<br>` +
+                const lay = bands.length > 1 && bandAt(s) ? ` · ${bandAt(s).name}` : "";
+                tip.innerHTML = `<b>${fmt(s.path * 100)} cm</b> along the path${lay}<br>` +
                     `velocity ${fmt(s.velocity, 0)} m/s · yaw ${fmt(s.yaw, 0)}°<br>` +
                     `energy ${fmt(s.force / 100)} J/cm · cavity ⌀ ${fmt(s.cavityRadius * 200)} cm`;
                 tip.hidden = false;
@@ -167,7 +221,8 @@ async function main() {
         for (let i = 0; i < steps.length; i += stride) {
             const s = steps[i];
             tbody.insertRow().innerHTML = `<td>${fmt(s.path * 100)}</td><td>${fmt(s.velocity, 0)}</td>` +
-                `<td>${fmt(s.force / 100)}</td><td>${fmt(s.cavityRadius * 200)}</td><td>${fmt(s.yaw, 0)}</td>`;
+                `<td>${fmt(s.force / 100)}</td><td>${fmt(s.cavityRadius * 200)}</td><td>${fmt(s.yaw, 0)}</td>` +
+                `<td>${bandAt(s) ? bandAt(s).name : ""}</td>`;
         }
     }
 
@@ -181,7 +236,7 @@ async function main() {
     let pending = 0;
     const schedule = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(run); };
     $("projectile").addEventListener("change", () => { $("velocity").value = Math.round(presetVelocity($("projectile").value)); schedule(); });
-    for (const id of ["velocity", "tissue", "length"]) $(id).addEventListener("input", schedule);
+    for (const id of ["velocity", "tissue", "length", "target"]) $(id).addEventListener("input", schedule);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     $("velocity").value = Math.round(presetVelocity($("projectile").value));
     run();

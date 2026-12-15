@@ -18,6 +18,7 @@ export async function loadWbsim(moduleOptions = {}) {
         tissueCount: M.cwrap("wbsim_tissue_count", "number", []),
         tissueName: M.cwrap("wbsim_tissue_name", "number", ["number"]),
         block: M.cwrap("wbsim_scenario_block", "number", ["number", "number", "number", "number", "number", "number"]),
+        fromJson: M.cwrap("wbsim_scenario_from_json", "number", ["number", "number", "number"]),
         free: M.cwrap("wbsim_scenario_free", null, ["number"]),
         runJson: M.cwrap("wbsim_run_json", "number", ["number", "number"]),
         profile: M.cwrap("wbsim_profile", "number", ["number", "number", "number", "number"]),
@@ -26,12 +27,11 @@ export async function loadWbsim(moduleOptions = {}) {
     };
     const str = (p) => (p ? M.UTF8ToString(p) : null);
 
-    function withScenario(projectile, velocity, tissue, length, fn) {
-        const pp = M.stringToNewUTF8(projectile);
-        const tp = M.stringToNewUTF8(tissue);
+    // make(err) creates a scenario handle (NULL on failure, with the reason in err); fn uses it; it is freed after.
+    function withScenario(make, fn) {
         const err = M._malloc(ERR_LEN);
         try {
-            const sc = c.block(pp, velocity, tp, length, err, ERR_LEN);
+            const sc = make(err);
             if (!sc) throw new Error(M.UTF8ToString(err) || "invalid scenario");
             try {
                 return fn(sc);
@@ -39,11 +39,24 @@ export async function loadWbsim(moduleOptions = {}) {
                 c.free(sc);
             }
         } finally {
-            M._free(pp);
-            M._free(tp);
             M._free(err);
         }
     }
+
+    function withStrings(strings, fn) {
+        const ptrs = strings.map((t) => M.stringToNewUTF8(t));
+        try {
+            return fn(...ptrs);
+        } finally {
+            ptrs.forEach((p) => M._free(p));
+        }
+    }
+
+    const runAll = (every, mcRuns, seed) => (sc) => ({
+        result: runJson(sc),
+        steps: profile(sc, every),
+        mc: mcRuns > 0 ? monteCarlo(sc, mcRuns, seed) : null,
+    });
 
     function runJson(sc) {
         const out = M._malloc(4);
@@ -109,11 +122,13 @@ export async function loadWbsim(moduleOptions = {}) {
         tissues: Array.from({ length: c.tissueCount() }, (_, i) => str(c.tissueName(i))),
         /** Runs one shot into a uniform block. Returns {result, steps, mc} (mc only if mcRuns > 0). */
         shoot({ projectile, velocity, tissue, length, every = 4, mcRuns = 0, seed = 1 }) {
-            return withScenario(projectile, velocity, tissue, length, (sc) => ({
-                result: runJson(sc),
-                steps: profile(sc, every),
-                mc: mcRuns > 0 ? monteCarlo(sc, mcRuns, seed) : null,
-            }));
+            return withStrings([projectile, tissue], (pp, tp) =>
+                withScenario((err) => c.block(pp, velocity, tp, length, err, ERR_LEN), runAll(every, mcRuns, seed)));
+        },
+        /** Runs a scenario file (docs/SCENARIOS.md) given as JSON text. Same return value as shoot(). */
+        shootScenario(json, { every = 4, mcRuns = 0, seed = 1 } = {}) {
+            return withStrings([json], (jp) =>
+                withScenario((err) => c.fromJson(jp, err, ERR_LEN), runAll(every, mcRuns, seed)));
         },
     };
 }
