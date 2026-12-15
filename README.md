@@ -124,7 +124,7 @@ Run `wbsim-shot --help` for the list of projectiles and tissues.
 
 ## Using the library
 
-The core is one header. Either copy `include/wbsim/BallisticCore.h` into your project, or use CMake:
+The core is header-only. Either copy the single-header distribution `single_include/wbsim/wbsim.h` into your project, or use CMake:
 
 ```cmake
 include(FetchContent)
@@ -188,11 +188,14 @@ CI runs on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) for every push a
 
 ```
 wbsim-core/
-├── include/wbsim/BallisticCore.h   The library (header-only, C++17)
+├── include/wbsim/                  The library (header-only, C++17), one header per module
+│   └── BallisticCore.h             Umbrella header: includes every module
+├── single_include/wbsim/wbsim.h    Same library as one generated file (tools/amalgamate.py)
 ├── tests/                          Validation suite, reference values, regression check
 ├── examples/                       Example programs and the wbsim-shot CLI
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
-└── docs/                           Physics model, references, roadmap
+├── tools/                          Amalgamation, format and clang-tidy scripts
+└── docs/                           Physics model, references, architecture, roadmap
 ```
 
 ## Documentation
@@ -200,6 +203,7 @@ wbsim-core/
 - **[docs/MODEL.md](docs/MODEL.md)**: the physics model: equations, parameters, calibration, validation, limitations
 - **[docs/REFERENCES.md](docs/REFERENCES.md)**: bibliography and the source keys used in code comments
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
 - **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**: building, tests, sanitizers, static analysis
 - **[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)**: the 12-phase plan towards 1.0
 - **[CHANGELOG.md](CHANGELOG.md)**: release history
