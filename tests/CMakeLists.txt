@@ -17,3 +17,13 @@ if(Python3_FOUND)
              COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_reference.py
                      $<TARGET_FILE:wbsim_validate> ${CMAKE_CURRENT_SOURCE_DIR}/reference.txt)
 endif()
+
+# 3) Full validator output is identical on every platform and compiler (determinism guard).
+#    The validator prints values to two decimals; a difference means a platform-dependent result.
+if(Python3_FOUND)
+    add_test(NAME determinism
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_output.py
+                     $<TARGET_FILE:wbsim_validate> ${CMAKE_CURRENT_SOURCE_DIR}/validate_output.txt)
+endif()
+
+add_subdirectory(header)
