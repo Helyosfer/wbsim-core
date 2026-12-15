@@ -46,6 +46,8 @@ if(Python3_FOUND)
                      $<TARGET_FILE:wbsim_validate> --check)
     add_test(NAME version_consistent
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_version.py ${PROJECT_VERSION})
+    add_test(NAME doc_facts_up_to_date
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_doc_facts.py $<TARGET_FILE:wbsim_validate>)
     add_test(NAME amalgamation_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/amalgamate.py --check)
 endif()

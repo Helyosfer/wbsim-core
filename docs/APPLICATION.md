@@ -43,7 +43,7 @@ predictions and is not a weapon-optimization tool.
 | | |
 |---|---|
 | Language and form | C++17, header-only, standard library only; also one generated single header |
-| Size | ~3,300 lines of library headers in 20 modules; ~1,400 lines of unit tests |
+| Size | ~3,900 lines of library headers in 23 modules; ~1,600 lines of unit tests |
 | Physics | Poncelet-type penetration with yaw growth, lift-driven deflection, hollow-point expansion, logistic fragmentation, temporary and permanent cavities, skin and bone thresholds, ricochet, bone defects and bevelling, closed-skull pressure and fractures, devitalized tissue, AAST organ grades, bleeding sources and ATLS blood-loss classes, re-entry between targets |
 | Forensic helpers | Cartridge-case ejection, range-of-fire classes, shotgun pattern size, body fall |
 | Data | 24 tissue presets, 8 projectile presets, every constant labelled and cited ([PARAMETERS.md](PARAMETERS.md), generated from the code) |
@@ -55,9 +55,9 @@ predictions and is not a weapon-optimization tool.
 Reproduce the numbers:
 
 ```sh
-cmake -S . -B build && cmake --build build --parallel && ctest --test-dir build   # 41 CTest entries
+cmake -S . -B build && cmake --build build --parallel && ctest --test-dir build   # 53 CTest entries
 ./build/tests/wbsim_validate | grep -c '^\[PASS\]'                                  # 90
-grep -c 'WB_TEST(' tests/unit/*.cpp                                                # 74 unit and property tests
+grep -c 'WB_TEST(' tests/unit/*.cpp                                                # 82 unit and property tests
 ```
 
 ### Examples of agreement with data

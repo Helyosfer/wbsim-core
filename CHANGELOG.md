@@ -4,6 +4,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- `doc_facts_up_to_date` test (`tools/check_doc_facts.py`): the test, line, module and validation-check counts
+  quoted in the README and `docs/APPLICATION.md` are compared with the repository.
+
+### Fixed
+
+- Stale counts in the README and `docs/APPLICATION.md` (82 unit tests, 53 CTest entries, ~3,900 header lines).
+
 ## [0.2.0] — unreleased
 
 ### Added
