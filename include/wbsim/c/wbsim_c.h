@@ -99,7 +99,7 @@ typedef struct wbsim_mc_summary {
 
 /* ---- version and presets ---- */
 WBSIM_C_API int wbsim_abi_version(void);     /* WBSIM_C_ABI_VERSION of the library */
-WBSIM_C_API const char* wbsim_version(void); /* library version, e.g. "0.1.0" */
+WBSIM_C_API const char* wbsim_version(void); /* library version, e.g. "0.2.0" */
 WBSIM_C_API int wbsim_projectile_count(void);
 WBSIM_C_API const char* wbsim_projectile_name(int index); /* NULL if out of range */
 WBSIM_C_API const char* wbsim_projectile_description(int index);

@@ -1,0 +1,10 @@
+# Relocatable: the prefix is found from where this file is installed (share/pkgconfig).
+prefix=${pcfiledir}/../..
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: wbsim_core
+Description: @PROJECT_DESCRIPTION@ (header-only, C++17)
+URL: https://github.com/Helyosfer/wbsim-core
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}
+Libs: @WBSIM_PC_THREADS@

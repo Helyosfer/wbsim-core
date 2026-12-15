@@ -6,7 +6,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "wbsim"
-version = "0.1.0"
+version = "0.2.0"
 description = "Wound ballistics physics core (penetration, cavities, bone, bleeding) with sourced, labelled parameters"
 readme = "python/README.md"
 license = { text = "MIT" }

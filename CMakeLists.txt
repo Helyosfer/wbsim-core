@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(wbsim_core VERSION 0.1.0 LANGUAGES CXX
+# The version is read from include/wbsim/version.h (single source of truth).
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/include/wbsim/version.h" _wbsim_version_line
+     REGEX "^#define WBSIM_VERSION_STRING \"[0-9]+\\.[0-9]+\\.[0-9]+\"")
+string(REGEX MATCH "[0-9]+\\.[0-9]+\\.[0-9]+" _wbsim_version "${_wbsim_version_line}")
+project(wbsim_core VERSION ${_wbsim_version} LANGUAGES CXX
         DESCRIPTION "Engine-independent wound ballistics physics core")
 
 option(WBSIM_BUILD_TESTS "Build the validation suite" ${PROJECT_IS_TOP_LEVEL})
@@ -13,6 +17,8 @@ include(GNUInstallDirs)
 # Header-only library target: wbsim::core
 add_library(wbsim_core INTERFACE)
 add_library(wbsim::core ALIAS wbsim_core)
+# Installed as wbsim::core too (without this the exported name would be wbsim::wbsim_core).
+set_target_properties(wbsim_core PROPERTIES EXPORT_NAME core)
 target_include_directories(wbsim_core INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
@@ -81,3 +87,12 @@ write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfigVer
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/wbsim_coreConfigVersion.cmake
         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/wbsim_core)
+
+# pkg-config: `pkg-config --cflags --libs wbsim_core` (header-only; -pthread for the threaded Monte Carlo).
+if(CMAKE_USE_PTHREADS_INIT AND NOT APPLE)
+    set(WBSIM_PC_THREADS "-pthread")
+else()
+    set(WBSIM_PC_THREADS "")
+endif()
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/wbsim_core.pc.in ${CMAKE_CURRENT_BINARY_DIR}/wbsim_core.pc @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/wbsim_core.pc DESTINATION ${CMAKE_INSTALL_DATADIR}/pkgconfig)

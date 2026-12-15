@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.2.0] — unreleased
+
 ### Added
 - Quality gates: `WBSIM_STRICT_WARNINGS`, `WBSIM_WARNINGS_AS_ERRORS` and `WBSIM_SANITIZE` CMake options; CI builds every platform with the strict set as errors, runs ASan+UBSan, clang-tidy, cppcheck and clang-format.
 - `determinism` test: the validator's full output must be byte-identical to `tests/validate_output.txt`.
@@ -35,7 +37,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - Documentation: three tutorials (`docs/tutorials/`), `docs/FAQ.md`, a validation report generated from the validator (`docs/VALIDATION_REPORT.md`, checked by `validation_report_up_to_date`; 37 validations, 24 calibrations, 18 consistency checks, 11 reproduced definitions, 4 open issues listed), Doxygen configuration with an API main page (`docs/API.md`) and a CI job that builds it with warnings as errors.
 
+- Release engineering: `wbsim/version.h` (`WBSIM_VERSION_*`, `wb::Version()`) as the single version source, read by CMake; `version_consistent` test; relocatable pkg-config file; the C library is exported as `wbsim::c`; `install_and_consume` test builds a separate project against the installed package; draft vcpkg port and Conan recipe (`packaging/`, the Conan recipe is tested); tag-triggered `release` workflow that creates a draft release with archives, the single header and checksums; `docs/RELEASING.md`, `SUPPORT.md`, updated `SECURITY.md`; release notes draft `docs/releases/v0.2.0.md`.
+
 ### Fixed
+- The installed CMake package exported the target as `wbsim::wbsim_core`, so the documented `find_package(wbsim_core)` + `wbsim::core` failed for installed copies (it worked only with `add_subdirectory`/FetchContent). It is now exported as `wbsim::core`; the new install test covers it.
 - `docs/ARCHITECTURE.md` module table had duplicated, merged rows; rebuilt from the actual includes.
 - A grazing shot that starts on the surface of a bone plate ricocheted repeatedly on the same spot (up to the 3-ricochet guard) and then "perforated" at the reduced velocity; it now ricochets once and leaves the plate. Validator output is unchanged.
 - `wbsim-shot` accepted malformed numbers (`--length 12abc` was read as 12, `--velocity abc` as 0); it now rejects them, validates all inputs before running, and exits with code 2 and a message naming the field.
@@ -44,9 +49,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 - `wb::kNoYaw` (a `double` infinity) replaces the C macro `INFINITY` for projectiles that never yaw. Same value, no output change.
 
-## [0.1.0] — unreleased
+## [0.1.0] — not tagged
 
-First public release, extracted from the physics core of the WBSim forensic investigation game.
+Initial extraction from the physics core of the WBSim forensic investigation game (the first commit of this
+repository; never published as a release).
 
 ### Added
 - `include/wbsim/BallisticCore.h`: header-only C++17 core — Poncelet-type penetration with yaw, deflection and fragmentation; temporary and permanent cavity; skin and bone plates with ricochet and bevelling; closed-skull pressure and fracture model; devitalized tissue, AAST 2018 organ grades, head trajectory classes; bleeding sources and blood-loss timeline; multi-target carry state; casing ejection, range-of-fire and shotgun pattern helpers.

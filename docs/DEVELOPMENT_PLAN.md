@@ -127,7 +127,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. CI artifact upload of figures
 10. Docs: figures explained
 
-## Phase 11: Documentation ☑
+## Phase 11: Documentation ☑ (#12)
 1. README rewrite for the public launch ☑
 2. `docs/MODEL.md` complete review (partial: corrected calibrated-vs-validated claims in README and summaries; MODEL.md itself already lists limitations in §15)
 3. Validation report generated from the validator run (`docs/VALIDATION_REPORT.md`)
@@ -139,14 +139,14 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. FAQ and limitations ("not for clinical or legal use")
 10. `docs/APPLICATION.md`: dossier for open-source programs ☑
 
-## Phase 12: Release engineering
+## Phase 12: Release engineering ☑
 1. CMake package config (`find_package(wbsim)`), install test in CI
 2. pkg-config file
 3. Version header and `WBSIM_VERSION` macros
-4. vcpkg port draft
-5. Conan recipe draft
+4. vcpkg port draft (untested until a tag exists)
+5. Conan recipe draft (tested with `conan create`)
 6. CHANGELOG for 0.2.0
 7. Release workflow (tag → GitHub release with source archive)
 8. ~~Single-header amalgamation~~ (done in Phase 2); release archive contains `single_include/`
 9. Security and support policy review
-10. v0.2.0 release notes draft (user publishes)
+10. v0.2.0 release notes draft (`docs/releases/v0.2.0.md`; the maintainer tags and publishes)
