@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Helyosfer/wbsim-core/schema/scenario.schema.json",
+  "title": "wbsim-core scenario",
+  "description": "One shot into a layered target. Units are SI. Reference: docs/SCENARIOS.md. The loader (wbsim/io/scenario.h) also enforces the range checks of wbsim/input_check.h.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wbsim_scenario",
+    "projectile",
+    "target"
+  ],
+  "properties": {
+    "wbsim_scenario": {
+      "const": 1,
+      "description": "format version"
+    },
+    "description": {
+      "type": "string"
+    },
+    "projectile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "enum": [
+            "9mm-fmj",
+            "9mm-jhp",
+            "38-lrn",
+            "45-fmj",
+            "357sig-fn",
+            "556-m193",
+            "762x39-fmj",
+            "steel-bb"
+          ]
+        },
+        "diameter": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m"
+        },
+        "mass": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "kg"
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m"
+        },
+        "velocity": {
+          "type": "number",
+          "minimum": 0,
+          "description": "m/s, impact velocity"
+        },
+        "nose": {
+          "enum": [
+            "sphere",
+            "round",
+            "flat",
+            "hollow_point",
+            "spitzer"
+          ]
+        },
+        "yaw_length": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "m, yaw length Lg"
+            },
+            {
+              "type": "null",
+              "description": "never yaws"
+            }
+          ]
+        },
+        "entry_yaw_deg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 180
+        },
+        "expansion": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ratio": {
+                  "type": "number",
+                  "minimum": 1
+                },
+                "min_velocity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "m/s"
+                },
+                "length": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "m"
+                }
+              }
+            }
+          ]
+        },
+        "fragmentation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "v50": {
+                  "type": "number",
+                  "description": "m/s"
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "m/s"
+                },
+                "mass_loss": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 1
+                },
+                "drag_multiplier": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": ""
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layers"
+      ],
+      "properties": {
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tissue",
+                  "thickness"
+                ],
+                "properties": {
+                  "tissue": {
+                    "oneOf": [
+                      {
+                        "enum": [
+                          "gelatin",
+                          "skin",
+                          "skull_vault",
+                          "thin_bone",
+                          "cancellous_bone",
+                          "cartilage",
+                          "muscle",
+                          "fat",
+                          "brain",
+                          "liver",
+                          "spleen",
+                          "kidney",
+                          "heart",
+                          "lung",
+                          "hollow_viscus",
+                          "fluid_filled_organ",
+                          "solid_organ",
+                          "airway",
+                          "artery",
+                          "vein",
+                          "femoral_artery",
+                          "aorta",
+                          "vena_cava",
+                          "carotid_artery"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "preset": {
+                            "enum": [
+                              "gelatin",
+                              "skin",
+                              "skull_vault",
+                              "thin_bone",
+                              "cancellous_bone",
+                              "cartilage",
+                              "muscle",
+                              "fat",
+                              "brain",
+                              "liver",
+                              "spleen",
+                              "kidney",
+                              "heart",
+                              "lung",
+                              "hollow_viscus",
+                              "fluid_filled_organ",
+                              "solid_organ",
+                              "airway",
+                              "artery",
+                              "vein",
+                              "femoral_artery",
+                              "aorta",
+                              "vena_cava",
+                              "carotid_artery"
+                            ],
+                            "description": "start from this preset, then override fields"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "density": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "description": "kg/m^3"
+                          },
+                          "strength": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Pa, velocity-independent strength term sigma"
+                          },
+                          "entry_energy_density": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "J/m^2, paid once on entering the layer (skin threshold, bone fracture initiation)"
+                          },
+                          "bone": {
+                            "type": "boolean"
+                          },
+                          "bevels": {
+                            "type": "boolean"
+                          },
+                          "elastic": {
+                            "type": "boolean"
+                          },
+                          "fail_strain": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "circumferential strain tolerance in the temporary cavity"
+                          },
+                          "cavity_tolerance_radius": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "m"
+                          },
+                          "organ_mass": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "kg"
+                          },
+                          "blood_flow": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "m^3/s"
+                          },
+                          "lumen_diameter": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "m"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "thickness": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "m, along +x"
+                  },
+                  "confine_radius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "m, largest temporary-cavity radius in this layer"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "air"
+                ],
+                "properties": {
+                  "air": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "m of air"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "obliquity_deg": {
+          "type": "number",
+          "exclusiveMinimum": -90,
+          "exclusiveMaximum": 90,
+          "description": "angle to the layer normal, in the x-y plane"
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m (default 2.5e-4)"
+        },
+        "max_length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "m (default 2)"
+        },
+        "record_every": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "one trace record every N steps (0 = none)"
+        },
+        "yaw_azimuth_deg": {
+          "type": "number"
+        },
+        "max_air_gap": {
+          "type": "number",
+          "minimum": 0,
+          "description": "m (raised automatically to the widest air layer)"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740992,
+          "description": "enables the seeded random draws (bone yaw kick, bevel ratio)"
+        },
+        "fragmentation_roll": {
+          "type": "number",
+          "exclusiveMaximum": 1,
+          "description": "random number for the fragmentation draw; negative = deterministic"
+        }
+      }
+    }
+  }
+}
