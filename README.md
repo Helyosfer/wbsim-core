@@ -194,7 +194,8 @@ wbsim-core/
 ├── tests/                          Validation suite, reference values, regression check
 ├── examples/                       Example programs and the wbsim-shot CLI
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
-├── tools/                          Amalgamation, format and clang-tidy scripts
+├── schema/                         JSON Schema of scenario files
+├── tools/                          Amalgamation, parameter-doc, format and clang-tidy scripts
 └── docs/                           Physics model, references, architecture, roadmap
 ```
 
@@ -203,6 +204,7 @@ wbsim-core/
 - **[docs/MODEL.md](docs/MODEL.md)**: the physics model: equations, parameters, calibration, validation, limitations
 - **[docs/REFERENCES.md](docs/REFERENCES.md)**: bibliography and the source keys used in code comments
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
+- **[docs/SCENARIOS.md](docs/SCENARIOS.md)**: JSON scenario files for layered targets (with a JSON Schema)
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
 - **[docs/VALIDATION.md](docs/VALIDATION.md)**: verification: invariants, step-size convergence, determinism
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
