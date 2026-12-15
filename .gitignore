@@ -1,7 +1,8 @@
-build/
 out/
 .vs/
 .vscode/
 *.exe
 *.obj
 *.o
+build*/
+b-*/

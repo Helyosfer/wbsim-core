@@ -1,0 +1,16 @@
+# Style for new code. The physics header predates this file and is not mass-reformatted:
+# its dense one-line presets keep tissue tables readable. CI checks only the paths in tools/format-check.sh.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortLambdasOnASingleLine: All
+AccessModifierOffset: -4
+PointerAlignment: Left
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+SpacesBeforeTrailingComments: 2
+Cpp11BracedListStyle: true
+Standard: c++17

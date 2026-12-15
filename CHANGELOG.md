@@ -2,6 +2,17 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Quality gates: `WBSIM_STRICT_WARNINGS`, `WBSIM_WARNINGS_AS_ERRORS` and `WBSIM_SANITIZE` CMake options; CI builds every platform with the strict set as errors, runs ASan+UBSan, clang-tidy, cppcheck and clang-format.
+- `determinism` test: the validator's full output must be byte-identical to `tests/validate_output.txt`.
+- Header self-containment tests in C++17, C++20 and C++23 modes.
+- `docs/DEVELOPMENT.md` and `docs/DEVELOPMENT_PLAN.md`.
+
+### Changed
+- `wb::kNoYaw` (a `double` infinity) replaces the C macro `INFINITY` for projectiles that never yaw. Same value, no output change.
+
 ## [0.1.0] — unreleased
 
 First public release, extracted from the physics core of the WBSim forensic investigation game.

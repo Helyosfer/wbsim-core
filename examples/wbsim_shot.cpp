@@ -11,7 +11,11 @@
 
 namespace {
 
-struct NamedProjectile { const char* name; const char* description; wb::ProjectileParams (*make)(); };
+struct NamedProjectile {
+    const char* name;
+    const char* description;
+    wb::ProjectileParams (*make)();
+};
 const NamedProjectile kProjectiles[] = {
     {"9mm-fmj", "9x19 mm 124 gr full metal jacket, 360 m/s", [] { return wb::Fmj9(); }},
     {"9mm-jhp", "9x19 mm jacketed hollow point (expanding), 350 m/s", [] { return wb::Jhp9(); }},
@@ -23,7 +27,10 @@ const NamedProjectile kProjectiles[] = {
     {"steel-bb", "4.5 mm steel sphere, 150 m/s", [] { return wb::SteelBB(150.0); }},
 };
 
-struct NamedTissue { const char* name; wb::TissueParams (*make)(); };
+struct NamedTissue {
+    const char* name;
+    wb::TissueParams (*make)();
+};
 const NamedTissue kTissues[] = {
     {"gelatin", [] { return wb::Gelatin10(); }}, {"muscle", [] { return wb::Muscle(); }},
     {"skin", [] { return wb::Skin(); }},         {"brain", [] { return wb::Brain(); }},
@@ -51,24 +58,47 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto next = [&]() -> const char* {
-            if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a.c_str()); std::exit(2); }
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "missing value for %s\n", a.c_str());
+                std::exit(2);
+            }
             return argv[++i];
         };
-        if (a == "--projectile") projectile = next();
-        else if (a == "--velocity") velocity = std::atof(next());
-        else if (a == "--tissue") tissue = next();
-        else if (a == "--length") length = std::atof(next());
-        else if (a == "--json") json = true;
-        else if (a == "--help" || a == "-h") { Usage(); return 0; }
-        else { std::fprintf(stderr, "unknown argument: %s\n\n", a.c_str()); Usage(); return 2; }
+        if (a == "--projectile")
+            projectile = next();
+        else if (a == "--velocity")
+            velocity = std::atof(next());
+        else if (a == "--tissue")
+            tissue = next();
+        else if (a == "--length")
+            length = std::atof(next());
+        else if (a == "--json")
+            json = true;
+        else if (a == "--help" || a == "-h") {
+            Usage();
+            return 0;
+        } else {
+            std::fprintf(stderr, "unknown argument: %s\n\n", a.c_str());
+            Usage();
+            return 2;
+        }
     }
 
     const NamedProjectile* P = nullptr;
-    for (const auto& p : kProjectiles) if (projectile == p.name) P = &p;
+    for (const auto& p : kProjectiles)
+        if (projectile == p.name) P = &p;
     const NamedTissue* T = nullptr;
-    for (const auto& t : kTissues) if (tissue == t.name) T = &t;
-    if (!P || !T) { std::fprintf(stderr, "unknown %s\n\n", P ? "tissue" : "projectile"); Usage(); return 2; }
-    if (length <= 0) { std::fprintf(stderr, "--length must be > 0\n"); return 2; }
+    for (const auto& t : kTissues)
+        if (tissue == t.name) T = &t;
+    if (!P || !T) {
+        std::fprintf(stderr, "unknown %s\n\n", P ? "tissue" : "projectile");
+        Usage();
+        return 2;
+    }
+    if (length <= 0) {
+        std::fprintf(stderr, "--length must be > 0\n");
+        return 2;
+    }
 
     wb::ProjectileParams b = P->make();
     if (velocity > 0) b.v = velocity;
@@ -83,15 +113,20 @@ int main(int argc, char** argv) {
         std::printf("  \"block_length_m\": %.4f,\n  \"exited\": %s,\n", length, r.exited ? "true" : "false");
         std::printf("  \"penetration_depth_m\": %.5f,\n  \"residual_velocity_m_s\": %.3f,\n", r.depth, r.vEnd);
         std::printf("  \"energy_deposited_j\": %.3f,\n", r.E0 - r.Eend);
-        std::printf("  \"max_temporary_cavity_diameter_m\": %.5f,\n  \"max_cavity_depth_m\": %.5f,\n", r.maxCavD, r.sMaxCav);
-        std::printf("  \"max_yaw_deg\": %.2f,\n  \"cumulative_deflection_deg\": %.3f,\n", wb::Deg(r.maxYaw), wb::Deg(r.theta));
+        std::printf("  \"max_temporary_cavity_diameter_m\": %.5f,\n  \"max_cavity_depth_m\": %.5f,\n", r.maxCavD,
+                    r.sMaxCav);
+        std::printf("  \"max_yaw_deg\": %.2f,\n  \"cumulative_deflection_deg\": %.3f,\n", wb::Deg(r.maxYaw),
+                    wb::Deg(r.theta));
         std::printf("  \"permanent_cavity_volume_m3\": %.4e,\n", r.crushVol);
-        std::printf("  \"fragmented\": %s,\n  \"expansion_ratio\": %.3f\n}\n", r.fragmented ? "true" : "false", r.expanded);
+        std::printf("  \"fragmented\": %s,\n  \"expansion_ratio\": %.3f\n}\n", r.fragmented ? "true" : "false",
+                    r.expanded);
     } else {
         std::printf("%s into %s (%.2f m block)\n", P->description, T->name, length);
         std::printf("  impact velocity   %8.1f m/s   energy %.0f J\n", b.v, r.E0);
-        if (r.exited) std::printf("  exited            residual velocity %.0f m/s\n", r.vEnd);
-        else          std::printf("  depth             %8.1f cm\n", r.depth * 100);
+        if (r.exited)
+            std::printf("  exited            residual velocity %.0f m/s\n", r.vEnd);
+        else
+            std::printf("  depth             %8.1f cm\n", r.depth * 100);
         std::printf("  energy deposited  %8.0f J\n", r.E0 - r.Eend);
         std::printf("  max temp. cavity  %8.1f cm at %.1f cm\n", r.maxCavD * 100, r.sMaxCav * 100);
         std::printf("  max yaw           %8.0f deg\n", wb::Deg(r.maxYaw));

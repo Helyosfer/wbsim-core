@@ -8,11 +8,14 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <vector>
 
 namespace wb {
 
 constexpr double kPi = 3.14159265358979323846;
+// Yaw length meaning "never yaws" (stays nose-forward). Same value as the C macro INFINITY, but a double.
+constexpr double kNoYaw = std::numeric_limits<double>::infinity();
 inline double Deg(double r) { return r * 180.0 / kPi; }
 inline double Rad(double d) { return d * kPi / 180.0; }
 
@@ -151,7 +154,7 @@ struct ProjectileParams {
     double d = 9e-3, m = 8e-3, L = 15e-3;  // diameter, mass, length
     double v = 360;                         // impact velocity
     ENose nose = ENose::Round;
-    double yawLen = INFINITY;               // Lg (m); INFINITY = stays nose-forward
+    double yawLen = kNoYaw;                 // Lg (m); kNoYaw (infinity) = stays nose-forward
     double psi0 = Rad(2.0);                 // entry yaw; Fackler 1987: 1–3°
     bool hasExp = false; Expansion exp;
     Fragmentation frag;
@@ -909,7 +912,7 @@ inline ProjectileParams SteelBB(double v) {
 inline ProjectileParams Lrn38() { ProjectileParams p; p.d = 9.07e-3; p.m = Grain(158); p.L = Inch(0.73); p.v = 304.5; p.yawLen = kYawPistolRound; return p; }
 inline ProjectileParams Fmj9(double v = 360) { ProjectileParams p; p.d = 9.01e-3; p.m = Grain(124); p.L = 15.5e-3; p.v = v; p.yawLen = kYawPistolRound; return p; }
 inline ProjectileParams Sig357Fn() { ProjectileParams p; p.d = 9.02e-3; p.m = Grain(125); p.L = 14.5e-3; p.v = 410; p.nose = ENose::Flat; return p; }
-inline ProjectileParams Jhp9() { ProjectileParams p = Fmj9(350); p.yawLen = INFINITY; p.hasExp = true; p.exp = {1.6, 250, 0.02}; return p; }
+inline ProjectileParams Jhp9() { ProjectileParams p = Fmj9(350); p.yawLen = kNoYaw; p.hasExp = true; p.exp = {1.6, 250, 0.02}; return p; }
 inline ProjectileParams Fmj45() { ProjectileParams p; p.d = 11.48e-3; p.m = Grain(230); p.L = 17e-3; p.v = 255; p.yawLen = kYawPistolRound; return p; }
 inline ProjectileParams M193() {
     ProjectileParams p; p.d = 5.69e-3; p.m = Grain(55); p.L = 19e-3; p.v = 960; p.nose = ENose::Spitzer; p.yawLen = kYawRifle556;

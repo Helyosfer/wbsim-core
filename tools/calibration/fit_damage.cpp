@@ -79,7 +79,9 @@ int main() {
         Options o; o.maxLen = len; o.maxTissueId = 16;
         const Result r = C.Penetrate(p, [&m](const Vec3&) { return Sample{&m, {}}; }, {0,0,0}, {1,0,0}, o);
         std::vector<const TissueParams*> tb(16, nullptr); tb[10] = &m;
-        const auto d = AssessDamage(C.K, r, tb)[0];
+        const auto dmg = AssessDamage(C.K, r, tb);
+        if (dmg.empty()) { share = 0.0; gpj = 0.0; return; }  // muscle not reached (cannot happen with a 1-tissue target)
+        const OrganDamage& d = dmg.front();
         share = m.rho * d.stretchVol / d.devitalizedMass; gpj = d.devitalizedMass * 1e3 / d.energy;
     };
     const ProjectileParams ball = Ball(6e-3, 0.88e-3, 994);

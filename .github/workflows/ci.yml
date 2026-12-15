@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-test:
     name: ${{ matrix.name }}
@@ -31,7 +35,8 @@ jobs:
         shell: bash
         run: |
           if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_BUILD_CALIBRATION=ON
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_BUILD_CALIBRATION=ON \
+                -DWBSIM_STRICT_WARNINGS=ON -DWBSIM_WARNINGS_AS_ERRORS=ON
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test
@@ -42,3 +47,45 @@ jobs:
         run: |
           exe=$(find build -name 'wbsim_validate' -o -name 'wbsim_validate.exe' | head -1)
           "$exe" | tail -n 2
+
+  sanitizers:
+    name: linux-clang-asan-ubsan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: |
+          CXX=clang++ cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DWBSIM_BUILD_CALIBRATION=ON \
+                -DWBSIM_SANITIZE=address,undefined
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build --output-on-failure
+
+  static-analysis:
+    name: format-tidy-cppcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned tools
+        run: |
+          pip install clang-format==21.1.8 clang-tidy==21.1.6
+          sudo apt-get update -qq && sudo apt-get install -y -qq cppcheck
+      - name: clang-format
+        run: tools/format-check.sh
+      - name: clang-tidy
+        run: CXX=clang++ tools/tidy.sh build-tidy
+      - name: cppcheck
+        run: |
+          cppcheck --version
+          cppcheck --std=c++17 --language=c++ --enable=warning,performance,portability --inline-suppr \
+                   --error-exitcode=1 --quiet -Iinclude -Iexamples \
+                   include examples tests tools/calibration

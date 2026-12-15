@@ -16,11 +16,32 @@ target_include_directories(wbsim_core INTERFACE
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_compile_features(wbsim_core INTERFACE cxx_std_17)
 
+option(WBSIM_STRICT_WARNINGS "Enable the extended warning set used in CI" OFF)
+option(WBSIM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+set(WBSIM_SANITIZE "" CACHE STRING "Sanitizers for tests and examples, e.g. address,undefined (GCC/Clang only)")
+
 function(wbsim_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8 /permissive-)
+        if(WBSIM_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+        if(WBSIM_STRICT_WARNINGS)
+            # -Wsign-conversion is left out on purpose: tissue ids are plain ints that index std::vector,
+            # and casting every index would make the physics code harder to read than it makes it safer.
+            target_compile_options(${target} PRIVATE
+                -Wshadow -Wconversion -Wno-sign-conversion -Wdouble-promotion -Wcast-qual
+                -Wformat=2 -Wundef -Wnull-dereference -Wimplicit-fallthrough)
+        endif()
+        if(WBSIM_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+    if(WBSIM_SANITIZE AND NOT MSVC)
+        target_compile_options(${target} PRIVATE -fsanitize=${WBSIM_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+        target_link_options(${target} PRIVATE -fsanitize=${WBSIM_SANITIZE})
     endif()
 endfunction()
 
