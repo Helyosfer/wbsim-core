@@ -90,7 +90,7 @@ jobs:
           cppcheck --version
           cppcheck --std=c++17 --language=c++ --enable=warning,performance,portability --inline-suppr \
                    --error-exitcode=1 --quiet -Iinclude -Iexamples \
-                   include examples tests tools/calibration
+                   include examples tests tools/calibration bench
 
   coverage:
     name: linux-gcc-coverage
@@ -114,3 +114,20 @@ jobs:
         run: |
           gcovr -r . --filter 'include/' --txt-summary --fail-under-line 90 build | tee coverage.txt
           { echo '### Line coverage of include/wbsim'; echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  benchmark:
+    # Report only: timings on shared runners vary and are never compared or gated.
+    name: benchmark (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build (Release)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_BUILD_TESTS=OFF -DWBSIM_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel --target wbsim-bench
+      - name: Run
+        run: |
+          build/bench/wbsim-bench | tee bench.txt
+          { echo '### wbsim-bench (shared runner, indicative only)'; echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

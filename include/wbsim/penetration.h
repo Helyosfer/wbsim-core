@@ -179,6 +179,15 @@ public:
         bool inBone = false;
         int ricochets = 0;       // infinite-loop guard
         auto R01 = [&o]() { return o.rng ? o.rng() : -1.0; };
+        // Per-step yaw growth factor e^(dx/Lg_eff) depends only on the tissue; cached while the tissue is unchanged
+        // (same expression, so the result is bit-identical to evaluating it every step).
+        const TissueParams* yawT = nullptr;
+        double yawGrow = 1.0;
+        if (o.recordEvery > 0) {
+            // Reserve the trace for the whole run (capped, so a large maxLen does not allocate up front).
+            const double nSteps = o.maxLen / o.dx / o.recordEvery + 1.0;
+            R.steps.reserve(static_cast<size_t>(std::fmin(nSteps, 16384.0)));
+        }
 
         auto finishBone = [&](const Vec3& at) {
             double Ab, Cdb; Aero(b, psi, D, nose, Ab, Cdb);
@@ -332,8 +341,12 @@ public:
             // Yaw: dψ/ds = sin ψ / Lg_eff → tan(ψ/2) is multiplied by e^(dx/Lg_eff) each step.
             // Lg_eff = Lg·(ρ_ref/ρ): tips over more slowly in low-density tissue (lung). ESTIMATE. Does not grow in bone.
             if (std::isfinite(b.yawLen) && !T->bone) {
-                const double LgEff = b.yawLen * (K.rhoRef / std::fmax(T->rho, 1.0));
-                tanHalf *= std::exp(o.dx / LgEff);
+                if (T != yawT) {
+                    const double LgEff = b.yawLen * (K.rhoRef / std::fmax(T->rho, 1.0));
+                    yawGrow = std::exp(o.dx / LgEff);
+                    yawT = T;
+                }
+                tanHalf *= yawGrow;
                 psi = 2.0 * std::atan(tanHalf);
             }
             if (psi > R.maxYaw) R.maxYaw = psi;

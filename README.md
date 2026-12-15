@@ -228,6 +228,7 @@ wbsim-core/
 ├── single_include/wbsim/wbsim.h    Same library as one generated file (tools/amalgamate.py)
 ├── tests/                          Validation suite, unit/property tests, golden files
 ├── examples/                       Example programs, the wbsim-shot and wbsim-mc CLIs, scenarios/
+├── bench/                          wbsim-bench micro-benchmark
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
 ├── schema/                         JSON Schema of scenario files
 ├── tools/                          Amalgamation, parameter-doc, format and clang-tidy scripts
@@ -241,6 +242,7 @@ wbsim-core/
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: what comes next (Python bindings, WebAssembly demo, Unreal Engine plugin)
 - **[docs/SCENARIOS.md](docs/SCENARIOS.md)**: JSON scenario files for layered targets (with a JSON Schema)
 - **[docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)**: Monte Carlo scatter and sensitivity of outputs to model constants
+- **[docs/PERFORMANCE.md](docs/PERFORMANCE.md)**: benchmark, baseline timings, memory
 - **[docs/PARAMETERS.md](docs/PARAMETERS.md)**: every parameter with unit, default, confidence label and source (generated from the headers)
 - **[docs/VALIDATION.md](docs/VALIDATION.md)**: verification: invariants, step-size convergence, determinism
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow

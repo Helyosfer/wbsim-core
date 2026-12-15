@@ -157,3 +157,28 @@ WB_TEST(penetration, ricochet_from_the_surface_happens_once) {
     WB_CHECK_REL(r.vEnd, 150.0 * std::sin(Rad(75)), 1e-9);  // the normal velocity component is lost
     WB_CHECK(r.exited && r.endDir.x < 0);                   // it leaves the plate
 }
+
+WB_TEST(penetration, decimated_trace_is_a_subsample_of_the_full_trace) {
+    // recordEvery = N keeps every N-th step record: the same records as the full trace, and the run itself is
+    // unchanged by recording.
+    const Core core;
+    const TissueParams gel = Gelatin10();
+    const TissueSampler s = [&gel](const Vec3&) { return Sample{&gel, {}}; };
+    Options full, dec, none;
+    full.recordEvery = 1;
+    dec.recordEvery = 7;
+    const Result a = core.Penetrate(Fmj9(), s, {0, 0, 0}, {1, 0, 0}, full);
+    const Result b = core.Penetrate(Fmj9(), s, {0, 0, 0}, {1, 0, 0}, dec);
+    const Result c = core.Penetrate(Fmj9(), s, {0, 0, 0}, {1, 0, 0}, none);
+    WB_CHECK(c.steps.empty());
+    WB_CHECK(b.steps.size() == a.steps.size() / 7);
+    bool same = true;
+    for (size_t i = 0; i < b.steps.size(); ++i) {
+        const StepRecord& x = a.steps[7 * i + 6];
+        const StepRecord& y = b.steps[i];
+        same = same && x.s == y.s && x.v == y.v && x.psi == y.psi && x.force == y.force && x.cavR == y.cavR;
+    }
+    WB_CHECK(same);
+    WB_CHECK(a.depth == c.depth && a.vEnd == c.vEnd && a.theta == c.theta && a.maxCavD == c.maxCavD);
+    WB_CHECK(b.depth == c.depth && b.maxYaw == c.maxYaw);
+}
