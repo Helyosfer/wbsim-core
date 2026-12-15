@@ -15,6 +15,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `docs/ARCHITECTURE.md`: modules, include graph, data flow.
 - Unit tests (`tests/unit/`, dependency-free harness): vectors, presets, integrator conservation and analytic yaw law, bleeding integrator, damage, range-of-fire boundaries, shotgun tables and inverse, RNG. CI coverage job (gcovr, ≥ 90 % lines of `include/wbsim/`).
 
+- Physical invariant tests (`tests/unit/test_invariants.cpp`): energy balance for every preset and tissue, step-size convergence, monotonicity, rotation/translation invariance, mirror symmetry, seeded reproducibility, randomized robustness sweep, extreme inputs, chained targets. `docs/VALIDATION.md` documents them with a convergence table.
+
+### Fixed
+- The integrator could take one step beyond `Options::maxLen` when the limit is a whole number of steps (floating-point accumulation of the path). Validator, example and calibration outputs are unchanged.
+
 ### Changed
 - `wb::kNoYaw` (a `double` infinity) replaces the C macro `INFINITY` for projectiles that never yaw. Same value, no output change.
 
