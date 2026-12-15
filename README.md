@@ -38,10 +38,10 @@ Films and games almost always get wound ballistics wrong: bullets throw people a
 
 wbsim-core puts that literature into a small, testable model:
 
-- **Transparent.** About 3,300 lines of headers in small modules (penetration, damage, bleeding, skull, forensics, I/O). Every constant states its value, unit, label and source in the code itself, and [docs/PARAMETERS.md](docs/PARAMETERS.md) is generated from those comments.
+- **Transparent.** About 3,900 lines of headers in small modules (penetration, damage, bleeding, skull, forensics, I/O). Every constant states its value, unit, label and source in the code itself, and [docs/PARAMETERS.md](docs/PARAMETERS.md) is generated from those comments.
 - **Checked against data.** `ctest` runs 90 pass/fail checks ([report](docs/VALIDATION_REPORT.md)): 37 against independent published data, 24 against the data the model was calibrated to, 18 consistency checks and 11 reproduced definitions. They cover gelatin depth and energy loss, skin and skull perforation thresholds, intracranial pressure, devitalized muscle mass, bleeding consistency and more. A regression guard stops calibrated outputs from drifting silently.
 - **Honest about what it doesn't know.** Unknowns are labelled ESTIMATE, open conflicts with the literature are documented, and visual conveniences are kept separate from physics. Monte Carlo and sensitivity tools ([docs/UNCERTAINTY.md](docs/UNCERTAINTY.md)) show which constants actually matter.
-- **Engineered like infrastructure.** Byte-identical results on Linux, macOS and Windows; strict warnings as errors on GCC, Clang and MSVC; AddressSanitizer and UBSan; clang-tidy and cppcheck; line coverage gated at 90 %; 74 unit and property tests on top of the validation suite.
+- **Engineered like infrastructure.** Byte-identical results on Linux, macOS and Windows; strict warnings as errors on GCC, Clang and MSVC; AddressSanitizer and UBSan; clang-tidy and cppcheck; line coverage gated at 90 %; 82 unit and property tests on top of the validation suite.
 - **Embeddable.** No engine and no allocator assumptions. You supply a `TissueSampler`: any function from a 3D position to a tissue (slabs, meshes, voxel atlases, signed-distance fields). The same header already runs inside an Unreal Engine 5 game and in the standalone test suite.
 
 ## Quick start
@@ -248,14 +248,14 @@ ctest --test-dir build --output-on-failure
 | `validate` | All 90 calibration and validation checks pass (`wbsim_validate`) |
 | `reference` | Calibrated outputs match [`tests/reference.txt`](tests/reference.txt) within 1 % |
 | `determinism` | The validator's full output is byte-identical to a committed golden file, on every platform |
-| `unit_*` | 74 unit and property tests: conservation, monotonicity, step-size convergence, input validation, JSON, Monte Carlo |
+| `unit_*` | 82 unit and property tests: conservation, monotonicity, step-size convergence, input validation, JSON, Monte Carlo |
 | `single_header`, `header_*` | The generated single header is up to date; every header compiles on its own in C++17, 20 and 23 |
 | `parameters_doc_up_to_date`, `scenario_schema` | Generated docs and example scenarios are in sync with the code and the schema |
 | `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
 | `c_api_example`, `python_bindings`, `python_example` | The C interface (compiled as C99) and the Python package |
 | `figures_up_to_date`, `wbsim_plot_*` | Documentation figures are regenerated, well-formed and unchanged |
 | `install_and_consume`, `version_consistent` | Installing works: a separate project builds against the installed CMake package and pkg-config file; all version numbers agree |
-| `validation_report_up_to_date` | [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) matches the validator's output |
+| `validation_report_up_to_date`, `doc_facts_up_to_date` | [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) matches the validator's output; counts quoted in this README and the application summary match the repository |
 
 CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
