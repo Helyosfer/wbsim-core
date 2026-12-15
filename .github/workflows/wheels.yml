@@ -1,6 +1,6 @@
 name: wheels
 
-# Builds the Python package as wheels (manylinux x86_64 and aarch64, macOS universal2, Windows AMD64) plus an sdist,
+# Builds the Python package as wheels (manylinux x86_64 and aarch64, macOS universal2, Windows AMD64 and x86) plus an sdist,
 # and tests every wheel with python/tests/test_wbsim.py. The wheels are tagged py3-none-<platform>: the library is
 # loaded with ctypes, so one wheel per platform serves every Python 3 version. Settings: [tool.cibuildwheel] in
 # pyproject.toml. Nothing is uploaded to PyPI here; release.yml attaches the files to the draft release and the

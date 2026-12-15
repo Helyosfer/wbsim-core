@@ -21,6 +21,6 @@ Optional, after the tag exists:
 - **Conan**: `conan create packaging/conan --version X.Y.Z` builds and tests the recipe from the checkout (verified for
   0.2.0). For conan-center-index, change `export_sources` to download the release archive.
 - **PyPI**: the draft release carries `wbsim-X.Y.Z-py3-none-*.whl` (manylinux x86_64 and aarch64, macOS universal2,
-  Windows AMD64) and `wbsim-X.Y.Z.tar.gz`. Download them into an empty folder and upload with
+  Windows AMD64 and x86) and `wbsim-X.Y.Z.tar.gz`. Download them into an empty folder and upload with
   `python -m twine upload *.whl wbsim-X.Y.Z.tar.gz` (the project name `wbsim` must be free or yours on PyPI; check
   first). The `wheels` workflow can also be run by hand (workflow_dispatch) to get the files without a tag.

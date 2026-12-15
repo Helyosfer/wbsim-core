@@ -7,7 +7,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 
 - Python wheels: `wheels` workflow (cibuildwheel) builds and tests `py3-none` wheels for manylinux x86_64 and aarch64,
-  macOS universal2 and Windows AMD64, plus an sdist; the release workflow attaches them to the draft release.
+  macOS universal2 and Windows AMD64 and x86, plus an sdist; the release workflow attaches them to the draft release.
 - `wbsim.__version__`.
 
 - `doc_facts_up_to_date` test (`tools/check_doc_facts.py`): the test, line, module and validation-check counts

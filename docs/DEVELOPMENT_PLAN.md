@@ -153,7 +153,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 
 ## Phase 13: Distribution (after 0.2.0 preparation)
 1. Counts quoted in README and APPLICATION.md checked by a test (`doc_facts_up_to_date`) ☑ (#14)
-2. Python wheels with cibuildwheel: manylinux x86_64/aarch64, macOS universal2, Windows AMD64, sdist ☑
+2. Python wheels with cibuildwheel: manylinux x86_64/aarch64, macOS universal2, Windows AMD64 and x86, sdist ☑
 3. Wheels tested in their build containers and attached to the draft release ☑
 4. `wbsim.__version__` ☑
 5. WebAssembly build of the C interface (Emscripten)
