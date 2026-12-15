@@ -1,0 +1,5 @@
+foreach(tool fit_damage fit_icp)
+    add_executable(wbsim_${tool} ${tool}.cpp)
+    target_link_libraries(wbsim_${tool} PRIVATE wbsim::core)
+    wbsim_warnings(wbsim_${tool})
+endforeach()

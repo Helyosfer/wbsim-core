@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-gcc,     os: ubuntu-latest,  cxx: g++ }
+          - { name: linux-clang,   os: ubuntu-latest,  cxx: clang++ }
+          - { name: macos-clang,   os: macos-latest,   cxx: clang++ }
+          - { name: windows-msvc,  os: windows-latest, cxx: "" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_BUILD_CALIBRATION=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validator summary
+        if: always()
+        shell: bash
+        run: |
+          exe=$(find build -name 'wbsim_validate' -o -name 'wbsim_validate.exe' | head -1)
+          "$exe" | tail -n 2

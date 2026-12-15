@@ -1,0 +1,16 @@
+name: Bug report
+description: Something crashes, does not build, or produces an impossible result (NaN, infinite loop, energy not conserved).
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Include the exact input (projectile, tissue, velocity, options) and the output.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Expected behavior
+  - type: input
+    attributes:
+      label: Compiler and OS
+      placeholder: e.g. GCC 14 on Ubuntu 24.04, MSVC 19.44 on Windows 11

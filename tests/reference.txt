@@ -1,0 +1,27 @@
+# Calibrated outputs of wbsim_validate (regression guard, checked by check_reference.py).
+# UTF-8 TSV: measurement label [unit] <TAB> printed value. Scope: every CALIBRATED check.
+# Baseline: MSVC /W4 build of the original game-side validator, 17 Nov 2026; values unchanged since.
+BB 120 m/s depth (Jussila 2004) [mm]	48.25
+BB 150 m/s depth (Jussila 2004) [mm]	67.25
+BB 180 m/s depth (Jussila 2004) [mm]	86.00
+BB 210 m/s depth (Jussila 2004) [mm]	104.00
+BB 250 m/s depth (Jussila 2004) [mm]	126.75
+.38 LRN 158 gr depth (Ragsdale/Datoc) [cm]	52.77
+9 mm FMJ first 15 cm energy (Keys 2015) [J]	234.15
+9 mm FMJ peak cavity diameter (Keys 2015) [cm]	10.02
+9 mm FMJ 23.5 cm deflection 360 m/s (Kerkhoff) [deg]	6.56
+5 mm vault perforation (DiMaio 290-300 ft/s) [m/s]	89.99
+8 mm vault perforation (DiMaio ~350 ft/s) [m/s]	106.74
+.38 113 gr perforates skin at 62 m/s, not at 54 []	1.00
+Watkins 6 mm 205 m/s path pressure (75 kPa) [kPa]	72.04
+Watkins 6 mm 450 m/s path pressure (430 kPa) [kPa]	467.08
+Watkins 6 mm 806 m/s path pressure (2200 kPa) [kPa]	2093.86
+Dittmann .22 LR wall pressure (75 kPa) [kPa]	76.75
+Dittmann 7.65 mm wall pressure (96 kPa) [kPa]	92.95
+7.62x39 tsDpvth 80 mm: Ed (data 128 J) [J]	125.06
+7.62x39 S309 93 mm: Ed (data 139 J) [J]	151.04
+7.62x39 Berlin 154 mm: Ed (data 293 J) [J]	290.72
+7.62x39 Albreht 203 mm: Ed (data 692 J) [J]	669.87
+M193 Berlin 111 mm: Ed (data 211 J) [J]	220.17
+Janzon sphere: cavity share (0.387) []	0.38
+T1 pig 6 mm femoral hole 45 s (Kheirabadi 2009) [mL/kg]	18.08
