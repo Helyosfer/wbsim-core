@@ -187,7 +187,20 @@ FetchContent_MakeAvailable(wbsim_core)
 target_link_libraries(my_app PRIVATE wbsim::core)
 ```
 
-You can also install it (`cmake --install build`) and use `find_package(wbsim_core REQUIRED)`.
+Or install it and use the CMake package or pkg-config:
+
+```bash
+cmake -S . -B build && cmake --build build && cmake --install build --prefix /opt/wbsim
+```
+
+```cmake
+find_package(wbsim_core 0.2 REQUIRED)            # CMAKE_PREFIX_PATH=/opt/wbsim
+target_link_libraries(my_app PRIVATE wbsim::core) # and wbsim::c for the C interface library
+```
+
+`pkg-config --cflags --libs wbsim_core` works too. Draft recipes for vcpkg and Conan are in
+[`packaging/`](packaging/) (see [docs/RELEASING.md](docs/RELEASING.md)). `wb::Version()` and the
+`WBSIM_VERSION_*` macros in `wbsim/version.h` give the library version.
 
 A shot into a layered target. The sampler is any callable that returns the tissue at a point:
 
@@ -241,6 +254,7 @@ ctest --test-dir build --output-on-failure
 | `example_*`, `wbsim_shot_*`, `wbsim_mc_*` | Examples and CLIs build and run; malformed input is rejected |
 | `c_api_example`, `python_bindings`, `python_example` | The C interface (compiled as C99) and the Python package |
 | `figures_up_to_date`, `wbsim_plot_*` | Documentation figures are regenerated, well-formed and unchanged |
+| `install_and_consume`, `version_consistent` | Installing works: a separate project builds against the installed CMake package and pkg-config file; all version numbers agree |
 | `validation_report_up_to_date` | [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) matches the validator's output |
 
 CI runs every push and pull request on Linux (GCC, Clang), macOS (Clang) and Windows (MSVC) with warnings as errors, plus jobs for AddressSanitizer/UBSan, clang-format/clang-tidy/cppcheck and coverage (≥ 90 % of lines). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
@@ -253,13 +267,14 @@ wbsim-core/
 │   └── BallisticCore.h             Umbrella header: includes every module
 ├── single_include/wbsim/wbsim.h    Same library as one generated file (tools/amalgamate.py)
 ├── tests/                          Validation suite, unit/property tests, golden files
-├── examples/                       Example programs, the wbsim-shot and wbsim-mc CLIs, scenarios/
+├── examples/                       Example programs, the wbsim-shot, wbsim-mc and wbsim-plot CLIs, scenarios/
 ├── src/                            C interface library (wbsim_c)
 ├── python/                         Python package (ctypes), tests and examples
 ├── bench/                          wbsim-bench micro-benchmark
 ├── tools/calibration/              Fitting programs used to derive calibrated constants
 ├── schema/                         JSON Schema of scenario files
-├── tools/                          Amalgamation, parameter-doc, format and clang-tidy scripts
+├── tools/                          Amalgamation, doc generators, format and clang-tidy scripts
+├── packaging/                      Draft vcpkg port and Conan recipe
 └── docs/                           Physics model, references, architecture, roadmap
 ```
 
@@ -288,6 +303,7 @@ Reference:
 - **[docs/API.md](docs/API.md)**: entry points of the API; `doxygen Doxyfile` builds the full reference
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: modules, include graph, data flow
 - **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**: building, tests, sanitizers, static analysis
+- **[docs/RELEASING.md](docs/RELEASING.md)**: how a release is cut (tag → draft release)
 - **[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)**: the 12-phase plan towards 1.0
 - **[docs/APPLICATION.md](docs/APPLICATION.md)**: project summary for open-source support programs
 - **[CHANGELOG.md](CHANGELOG.md)**: release history
@@ -301,7 +317,7 @@ Reference:
 
 ## Roadmap
 
-Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures, tutorials, a generated validation report and an API reference. Next: release packaging (CMake package, pkg-config, vcpkg, Conan). Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Done since 0.1.0: modular headers, unit and property tests, input validation, JSON scenarios, Monte Carlo and sensitivity, a benchmark and multithreaded Monte Carlo, a C interface and Python bindings, SVG figures, tutorials, a generated validation report and an API reference. Release engineering (version header, install test, pkg-config, vcpkg and Conan drafts, release workflow) is in place for 0.2.0. Later: a WebAssembly browser demo and a standalone Unreal Engine 5 simulator plugin. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

@@ -16,10 +16,7 @@
 #include "wbsim/BallisticCore.h"
 #include "wbsim/io/scenario.h"
 #include "wbsim/montecarlo.h"
-
-#ifndef WBSIM_VERSION_STRING
-#define WBSIM_VERSION_STRING "unknown"
-#endif
+#include "wbsim/version.h"
 
 struct wbsim_scenario {
     wb::io::Scenario sc;

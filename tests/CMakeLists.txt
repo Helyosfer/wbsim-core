@@ -44,9 +44,20 @@ if(Python3_FOUND)
     add_test(NAME validation_report_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/gen_validation_report.py
                      $<TARGET_FILE:wbsim_validate> --check)
+    add_test(NAME version_consistent
+             COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/check_version.py ${PROJECT_VERSION})
     add_test(NAME amalgamation_up_to_date
              COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/amalgamate.py --check)
 endif()
 
 add_subdirectory(header)
 add_subdirectory(unit)
+
+# 5) Install the build into a temporary prefix and build a consumer project against it
+#    (find_package(wbsim_core), wbsim::core, wbsim::c, pkg-config file). Not in sanitizer builds.
+if(NOT WBSIM_SANITIZE)
+    add_test(NAME install_and_consume
+             COMMAND ${CMAKE_COMMAND} -DBUILD_DIR=${PROJECT_BINARY_DIR} -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+                     -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/install-test -DCONFIG=$<CONFIG>
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/install/run.cmake)
+endif()

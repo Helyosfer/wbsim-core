@@ -9,6 +9,7 @@ includes every module; `single_include/wbsim/wbsim.h` is the same code generated
 
 | Header | Contents | Depends on |
 |---|---|---|
+| `version.h` | `WBSIM_VERSION_MAJOR/MINOR/PATCH/STRING`, `WBSIM_VERSION`, `wb::Version()` (valid C and C++) | — |
 | `vec3.h` | `kPi`, `kNoYaw`, `Deg`/`Rad`, `Vec3` | — |
 | `tissue.h` | `TissueParams`, `ETear`, anatomical tags (`ETag`), tissue presets (`Gelatin10`, `Skin`, `SkullVault`, `Muscle`, `Liver`, …) | `vec3.h` |
 | `projectile.h` | `ProjectileParams`, `ENose`, `Expansion`, `Fragmentation` | `vec3.h` |

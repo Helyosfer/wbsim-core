@@ -5,7 +5,6 @@ target_link_libraries(wbsim_c PRIVATE wbsim::core)
 target_include_directories(wbsim_c PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
-target_compile_definitions(wbsim_c PRIVATE WBSIM_VERSION_STRING="${PROJECT_VERSION}")
 set_target_properties(wbsim_c PROPERTIES
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON)
@@ -19,7 +18,9 @@ if(SKBUILD)
     # Python wheel (pyproject.toml): the library goes next to the ctypes wrapper.
     install(TARGETS wbsim_c LIBRARY DESTINATION wbsim COMPONENT python RUNTIME DESTINATION wbsim COMPONENT python)
 else()
-    install(TARGETS wbsim_c
+    # Exported with the header-only target: find_package(wbsim_core) also provides wbsim::c.
+    set_target_properties(wbsim_c PROPERTIES EXPORT_NAME c)
+    install(TARGETS wbsim_c EXPORT wbsim_coreTargets
             LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
             ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
             RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

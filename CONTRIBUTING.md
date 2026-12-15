@@ -25,7 +25,8 @@ ctest --test-dir build --output-on-failure
 ## Good first contributions
 
 - A new validation check against published data you can cite (see "Open questions" in [docs/MODEL.md](docs/MODEL.md)).
-- Bindings (Python, JavaScript/WebAssembly) — see [docs/ROADMAP.md](docs/ROADMAP.md).
+- A WebAssembly build for a browser demo — see [docs/ROADMAP.md](docs/ROADMAP.md).
+- Tutorials or notebooks for teaching that use the Python package ([docs/BINDINGS.md](docs/BINDINGS.md)).
 - Examples for real use cases (teaching material, gelatin test planning).
 
 ## Reporting issues

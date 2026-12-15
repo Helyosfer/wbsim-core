@@ -1,0 +1,44 @@
+name: release
+
+# Runs only when a maintainer pushes a version tag (vX.Y.Z). It checks that the tag matches
+# include/wbsim/version.h, runs the tests, and creates a DRAFT GitHub release with the source archive, the single
+# header and the release notes from docs/releases/vX.Y.Z.md. The maintainer reviews and publishes the draft.
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches version.h
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver=$(sed -n 's/^#define WBSIM_VERSION_STRING "\(.*\)"/\1/p' include/wbsim/version.h)
+          echo "tag $tag, version.h $ver"
+          test "$tag" = "$ver"
+          test -f "docs/releases/v$ver.md"
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWBSIM_STRICT_WARNINGS=ON -DWBSIM_WARNINGS_AS_ERRORS=ON
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Assets
+        run: |
+          name="wbsim-core-${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="$name/" -o "dist/$name.tar.gz" "$GITHUB_REF_NAME"
+          git archive --format=zip --prefix="$name/" -o "dist/$name.zip" "$GITHUB_REF_NAME"
+          cp single_include/wbsim/wbsim.h "dist/wbsim-${GITHUB_REF_NAME#v}.h"
+          (cd dist && sha256sum * > SHA256SUMS)
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+             --title "wbsim-core ${GITHUB_REF_NAME}" --notes-file "docs/releases/${GITHUB_REF_NAME}.md"

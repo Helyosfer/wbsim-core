@@ -1,0 +1,4 @@
+wbsim-core is header-only. It provides CMake targets:
+
+  find_package(wbsim_core CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE wbsim::core)

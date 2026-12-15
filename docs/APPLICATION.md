@@ -110,7 +110,7 @@ only with all CI jobs green:
 | 9 C interface and Python bindings | #10 |
 | 10 Generated SVG figures and CSV export | #11 |
 | 11 Tutorials, FAQ, generated validation report, API reference | #12 |
-| 12 Release engineering | planned |
+| 12 Release engineering: version header, install test, pkg-config, vcpkg/Conan drafts, release workflow | #13 |
 
 ## How AI coding tools are used
 
@@ -147,15 +147,15 @@ Wound ballistics is a sensitive subject, and the project's limits are part of it
 
 ## Roadmap
 
-Near term (the remaining phase of the plan): CMake
-package, pkg-config, vcpkg and Conan recipes, and a release workflow. Later: a WebAssembly browser demo and a
+Near term: the 0.2.0 release, Python wheels on PyPI, submitting the vcpkg and Conan recipes, and more validation
+data. Later: a WebAssembly browser demo and a
 standalone Unreal Engine 5 simulator plugin. See [ROADMAP.md](ROADMAP.md).
 
 ## Status and links
 
 - Repository: https://github.com/Helyosfer/wbsim-core
 - Licence: MIT. Citation: [CITATION.cff](../CITATION.cff)
-- Current version: 0.1.0 (unreleased changes in [CHANGELOG.md](../CHANGELOG.md))
+- Current version: 0.2.0, prepared for release ([release notes](releases/v0.2.0.md), [CHANGELOG.md](../CHANGELOG.md))
 
 ## Maintainer (*maintainer*)
 

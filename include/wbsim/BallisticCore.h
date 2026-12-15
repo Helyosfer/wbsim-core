@@ -6,6 +6,7 @@
 // Umbrella header: includes every module. Include a single module (e.g. <wbsim/penetration.h>) to pull in less.
 #pragma once
 
+#include "version.h"
 #include "vec3.h"
 #include "tissue.h"
 #include "projectile.h"

@@ -181,7 +181,7 @@ def _take_string(fn: Any, handle: Any, what: str) -> str:
 
 # ---------------------------------------------------------------- public API
 def version() -> str:
-    """Version of the loaded library, e.g. '0.1.0'."""
+    """Version of the loaded library, e.g. '0.2.0'."""
     return _lib.wbsim_version().decode()
 
 
