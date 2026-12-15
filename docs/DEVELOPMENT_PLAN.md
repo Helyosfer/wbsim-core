@@ -19,7 +19,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. CI concurrency + caching; workflow badge set in README
 10. `docs/DEVELOPMENT.md`: how to build, test, sanitize, format
 
-## Phase 2: Modular headers ◐
+## Phase 2: Modular headers ☑ (#2)
 1. `wbsim/vec3.h` (Vec3, constants, angle helpers; not `math.h`, which would shadow the C header)
 2. `wbsim/tissue.h` (TissueParams, tissue presets, tags)
 3. `wbsim/projectile.h` + `wbsim/presets.h` (ProjectileParams, expansion, fragmentation; presets)
@@ -31,7 +31,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 9. `BallisticCore.h` stays as umbrella header; byte-identical validator output (determinism test)
 10. Single-header amalgamation (moved forward from Phase 12) and `docs/ARCHITECTURE.md`
 
-## Phase 3: Unit tests
+## Phase 3: Unit tests ◐
 1. Tiny dependency-free test harness (`tests/harness.h`), CTest integration
 2. Vec3 and unit-conversion tests
 3. Tissue preset sanity tests (densities, strengths, tag consistency)
@@ -41,7 +41,7 @@ Status legend: ☐ planned · ◐ in progress · ☑ done (with PR number)
 7. Damage/bleeding unit tests
 8. Range-of-fire classification boundary tests
 9. Shotgun table interpolation and inverse tests
-10. Coverage job (gcov/lcov summary in CI log)
+10. Coverage job (gcovr summary in the CI job summary; fails below 90 % lines)
 
 ## Phase 4: Physical invariants (property tests)
 1. Energy conservation: E0 = E_end + Σ deposited (all presets)

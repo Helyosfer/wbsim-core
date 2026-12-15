@@ -3,6 +3,7 @@
 #  - branch-clone: range-of-fire classification spells out each class on purpose
 #  - FloatLoopCounter: time stepping and calibration sweeps step a double on purpose
 #  - avoid-pragma-once: every supported compiler implements it
+#  - optin Padding: parameter structs keep their documented field order (and aggregate-init order)
 Checks: >
   -*,
   bugprone-*,
@@ -18,6 +19,7 @@ Checks: >
   -bugprone-branch-clone,
   -clang-analyzer-security.FloatLoopCounter,
   -performance-enum-size,
-  -portability-avoid-pragma-once
+  -portability-avoid-pragma-once,
+  -clang-analyzer-optin.performance.Padding
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/include/wbsim/.*'
